@@ -33,7 +33,10 @@
    "geoSource": "osm",
    "osmName": "Ns-siam united steel co., ltd., ถนนสุขุมวิท 12, WHA Eastern Industrial Estate (Map Ta Phut), Map Ta Phut, Map Ta Phut City Municipality, Mueang Rayong District, Rayong Province, 21150, Thailand",
    "radiusM": 300,
-   "updatedAt": "2026-11-24T05:22:53.288Z"
+   "updatedAt": "2026-11-24T05:22:53.288Z",
+   "distanceKm": 149.26,
+   "durationMin": 118,
+   "distanceSource": "road"
   },
   {
    "code": "11102552",
@@ -66,7 +69,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 19.93,
+   "durationMin": 16,
+   "distanceSource": "road"
   },
   {
    "code": "11103291",
@@ -124,7 +130,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 51.52,
+   "durationMin": 41,
+   "distanceSource": "road"
   },
   {
    "code": "11102671",
@@ -187,7 +196,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 109.92,
+   "durationMin": 92,
+   "distanceSource": "road"
   },
   {
    "code": "11102641",
@@ -219,7 +231,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 98.4,
+   "durationMin": 78,
+   "distanceSource": "road"
   },
   {
    "code": "11103395",
@@ -265,7 +280,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 94.47,
+   "durationMin": 76,
+   "distanceSource": "road"
   },
   {
    "code": "11102572",
@@ -297,7 +315,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 90.09,
+   "durationMin": 76,
+   "distanceSource": "road"
   },
   {
    "code": "11102719",
@@ -353,7 +374,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 56.12,
+   "durationMin": 49,
+   "distanceSource": "road"
   },
   {
    "code": "11102592",
@@ -386,7 +410,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 136.38,
+   "durationMin": 119,
+   "distanceSource": "road"
   },
   {
    "code": "12100022",
@@ -433,7 +460,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 21.01,
+   "durationMin": 17,
+   "distanceSource": "road"
   },
   {
    "code": "11102377",
@@ -497,7 +527,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 115.99,
+   "durationMin": 98,
+   "distanceSource": "road"
   },
   {
    "code": "11102553",
@@ -527,7 +560,10 @@
    "geoSource": "osm",
    "osmName": "Toyota Motor (Thailand) Co. Ltd., 46, Thung Sadao, Plaeng Yao District, Chachoengsao Province, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 95.85,
+   "durationMin": 82,
+   "distanceSource": "road"
   },
   {
    "code": "11102439",
@@ -556,7 +592,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 21.25,
+   "durationMin": 17,
+   "distanceSource": "road"
   },
   {
    "code": "500059",
@@ -582,7 +621,10 @@
    "geoSource": "osm",
    "osmName": "Toyota Motor (Thailand) Co. Ltd., 46, Thung Sadao, Plaeng Yao District, Chachoengsao Province, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 95.85,
+   "durationMin": 82,
+   "distanceSource": "road"
   },
   {
    "code": "11102492",
@@ -617,7 +659,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 158.13,
+   "durationMin": 118,
+   "distanceSource": "road"
   },
   {
    "code": "11104266",
@@ -634,7 +679,10 @@
    "geoSource": "osm",
    "osmName": "บจก. ปิติห้องเย็น, 333 333/1 หมู่ที่ 4, Thai Ban Road, Thai Ban Subdistrict, Bang Pu Subdistrict Municipality, Mueang Samut Prakan District, Samut Prakan Province, 10280, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 16.54,
+   "durationMin": 16,
+   "distanceSource": "road"
   },
   {
    "code": "11102396",
@@ -687,7 +735,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 53.99,
+   "durationMin": 44,
+   "distanceSource": "road"
   },
   {
    "code": "11102455",
@@ -728,7 +779,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 110.11,
+   "durationMin": 85,
+   "distanceSource": "road"
   },
   {
    "code": "11102939",
@@ -762,7 +816,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.77,
+   "durationMin": 55,
+   "distanceSource": "road"
   },
   {
    "code": "500022",
@@ -814,7 +871,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 91.02,
+   "durationMin": 82,
+   "distanceSource": "road"
   },
   {
    "code": "11103341",
@@ -849,7 +909,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 30.65,
+   "durationMin": 33,
+   "distanceSource": "road"
   },
   {
    "code": "11103377",
@@ -895,7 +958,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 80.24,
+   "durationMin": 64,
+   "distanceSource": "road"
   },
   {
    "code": "11102432",
@@ -925,7 +991,10 @@
    "geoSource": "osm",
    "osmName": "Hino Motors Manufacturing (Thailand) Ltd., Thepharak Subdistrict, Bang Mueang Subdistrict Municipality, Mueang Samut Prakan District, Samut Prakan Province, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 21.18,
+   "durationMin": 19,
+   "distanceSource": "road"
   },
   {
    "code": "11102940",
@@ -965,7 +1034,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 56.5,
+   "durationMin": 49,
+   "distanceSource": "road"
   },
   {
    "code": "11103136",
@@ -982,7 +1054,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 387.55,
+   "durationMin": 284,
+   "distanceSource": "road"
   },
   {
    "code": "11102523",
@@ -1032,7 +1107,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 78.2,
+   "durationMin": 60,
+   "distanceSource": "road"
   },
   {
    "code": "11102535",
@@ -1066,7 +1144,10 @@
    "geoSource": "osm",
    "osmName": "Toyota Thai Auto Conversion Co., Ltd, Ban Khlong Sakat 75, Bang Sao Thong Subdistrict, Bang Sao Thong Subdistrict Administrative Organization, Bang Sao Thong District, Samut Prakan Province, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 27.13,
+   "durationMin": 28,
+   "distanceSource": "road"
   },
   {
    "code": "11102402",
@@ -1081,7 +1162,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 46.84,
+   "durationMin": 44,
+   "distanceSource": "road"
   },
   {
    "code": "500045",
@@ -1127,7 +1211,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.31,
+   "durationMin": 47,
+   "distanceSource": "road"
   },
   {
    "code": "500006",
@@ -1152,7 +1239,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 94,
+   "durationMin": 77,
+   "distanceSource": "road"
   },
   {
    "code": "11102690",
@@ -1188,7 +1278,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 23.97,
+   "durationMin": 21,
+   "distanceSource": "road"
   },
   {
    "code": "11102485",
@@ -1227,7 +1320,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 108.95,
+   "durationMin": 82,
+   "distanceSource": "road"
   },
   {
    "code": "11103323",
@@ -1272,7 +1368,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 52.03,
+   "durationMin": 41,
+   "distanceSource": "road"
   },
   {
    "code": "11103358",
@@ -1310,7 +1409,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 52.02,
+   "durationMin": 44,
+   "distanceSource": "road"
   },
   {
    "code": "11102562",
@@ -1358,7 +1460,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 33.82,
+   "durationMin": 30,
+   "distanceSource": "road"
   },
   {
    "code": "11102554",
@@ -1390,7 +1495,10 @@
    "geoSource": "osm",
    "osmName": "Toyota Motor (Thailand) Co. Ltd., 46, Thung Sadao, Plaeng Yao District, Chachoengsao Province, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 95.85,
+   "durationMin": 82,
+   "distanceSource": "road"
   },
   {
    "code": "11102497",
@@ -1437,7 +1545,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 59.61,
+   "durationMin": 50,
+   "distanceSource": "road"
   },
   {
    "code": "500004",
@@ -1464,7 +1575,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 2.59,
+   "durationMin": 5,
+   "distanceSource": "road"
   },
   {
    "code": "11102381",
@@ -1507,7 +1621,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 104.54,
+   "durationMin": 82,
+   "distanceSource": "road"
   },
   {
    "code": "500033",
@@ -1549,7 +1666,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.67,
+   "durationMin": 48,
+   "distanceSource": "road"
   },
   {
    "code": "11102483",
@@ -1581,7 +1701,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 22.85,
+   "durationMin": 19,
+   "distanceSource": "road"
   },
   {
    "code": "500031",
@@ -1623,7 +1746,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 109.22,
+   "durationMin": 90,
+   "distanceSource": "road"
   },
   {
    "code": "11102460",
@@ -1668,7 +1794,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.18,
+   "durationMin": 46,
+   "distanceSource": "road"
   },
   {
    "code": "11102809",
@@ -1710,7 +1839,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 108.55,
+   "durationMin": 89,
+   "distanceSource": "road"
   },
   {
    "code": "11102450",
@@ -1742,7 +1874,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 283.68,
+   "durationMin": 214,
+   "distanceSource": "road"
   },
   {
    "code": "11103329",
@@ -1785,7 +1920,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 65.79,
+   "durationMin": 62,
+   "distanceSource": "road"
   },
   {
    "code": "11103364",
@@ -1827,7 +1965,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 131.35,
+   "durationMin": 100,
+   "distanceSource": "road"
   },
   {
    "code": "11103349",
@@ -1868,7 +2009,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.22,
+   "durationMin": 47,
+   "distanceSource": "road"
   },
   {
    "code": "11102591",
@@ -1913,7 +2057,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 109.01,
+   "durationMin": 91,
+   "distanceSource": "road"
   },
   {
    "code": "11103381",
@@ -1952,7 +2099,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 118.13,
+   "durationMin": 102,
+   "distanceSource": "road"
   },
   {
    "code": "500044",
@@ -1997,7 +2147,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.31,
+   "durationMin": 47,
+   "distanceSource": "road"
   },
   {
    "code": "11102462",
@@ -2028,7 +2181,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 77.02,
+   "durationMin": 60,
+   "distanceSource": "road"
   },
   {
    "code": "11103290",
@@ -2066,7 +2222,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 24.34,
+   "durationMin": 22,
+   "distanceSource": "road"
   },
   {
    "code": "11102540",
@@ -2101,7 +2260,10 @@
    "geoSource": "osm",
    "osmName": "Thai Toshiba Electric Industries Co.,Ltd., 129/5, Tha Sai Subdistrict, Nonthaburi City Municipality, Mueang Nonthaburi District, Nonthaburi Province, 11000, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 54.98,
+   "durationMin": 45,
+   "distanceSource": "road"
   },
   {
    "code": "500021",
@@ -2145,7 +2307,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 57.7,
+   "durationMin": 51,
+   "distanceSource": "road"
   },
   {
    "code": "11103775",
@@ -2192,7 +2357,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 74.66,
+   "durationMin": 57,
+   "distanceSource": "road"
   },
   {
    "code": "500005",
@@ -2214,7 +2382,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 21.43,
+   "durationMin": 21,
+   "distanceSource": "road"
   },
   {
    "code": "11102532",
@@ -2245,7 +2416,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 143.35,
+   "durationMin": 113,
+   "distanceSource": "road"
   },
   {
    "code": "11103363",
@@ -2289,7 +2463,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 51.41,
+   "durationMin": 42,
+   "distanceSource": "road"
   },
   {
    "code": "11103345",
@@ -2324,7 +2501,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 95.72,
+   "durationMin": 76,
+   "distanceSource": "road"
   },
   {
    "code": "11102774",
@@ -2361,7 +2541,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 31.74,
+   "durationMin": 29,
+   "distanceSource": "road"
   },
   {
    "code": "11102798",
@@ -2388,7 +2571,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 62.61,
+   "durationMin": 50,
+   "distanceSource": "road"
   },
   {
    "code": "11102514",
@@ -2429,7 +2615,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 57.62,
+   "durationMin": 51,
+   "distanceSource": "road"
   },
   {
    "code": "11102758",
@@ -2471,7 +2660,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 116.38,
+   "durationMin": 101,
+   "distanceSource": "road"
   },
   {
    "code": "11103279",
@@ -2500,7 +2692,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 136.51,
+   "durationMin": 114,
+   "distanceSource": "road"
   },
   {
    "code": "11102959",
@@ -2538,7 +2733,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 56.93,
+   "durationMin": 51,
+   "distanceSource": "road"
   },
   {
    "code": "11102812",
@@ -2571,7 +2769,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 75.93,
+   "durationMin": 58,
+   "distanceSource": "road"
   },
   {
    "code": "11102451",
@@ -2592,7 +2793,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 30.26,
+   "durationMin": 32,
+   "distanceSource": "road"
   },
   {
    "code": "11102701",
@@ -2618,7 +2822,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 93.95,
+   "durationMin": 75,
+   "distanceSource": "road"
   },
   {
    "code": "11102954",
@@ -2650,7 +2857,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 94.56,
+   "durationMin": 79,
+   "distanceSource": "road"
   },
   {
    "code": "11102695",
@@ -2678,7 +2888,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 144.26,
+   "durationMin": 116,
+   "distanceSource": "road"
   },
   {
    "code": "11102570",
@@ -2711,7 +2924,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.01,
+   "durationMin": 48,
+   "distanceSource": "road"
   },
   {
    "code": "11103142",
@@ -2749,7 +2965,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 128.86,
+   "durationMin": 96,
+   "distanceSource": "road"
   },
   {
    "code": "11102715",
@@ -2784,7 +3003,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 114.15,
+   "durationMin": 95,
+   "distanceSource": "road"
   },
   {
    "code": "11102530",
@@ -2813,7 +3035,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 21.44,
+   "durationMin": 18,
+   "distanceSource": "road"
   },
   {
    "code": "11103370",
@@ -2844,7 +3069,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 146.41,
+   "durationMin": 118,
+   "distanceSource": "road"
   },
   {
    "code": "11102803",
@@ -2868,7 +3096,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 144.59,
+   "durationMin": 116,
+   "distanceSource": "road"
   },
   {
    "code": "500043",
@@ -2913,7 +3144,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.67,
+   "durationMin": 48,
+   "distanceSource": "road"
   },
   {
    "code": "11103567",
@@ -2940,7 +3174,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 284.57,
+   "durationMin": 217,
+   "distanceSource": "road"
   },
   {
    "code": "11103592",
@@ -2973,7 +3210,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 154.17,
+   "durationMin": 114,
+   "distanceSource": "road"
   },
   {
    "code": "11102567",
@@ -3016,7 +3256,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 152.91,
+   "durationMin": 115,
+   "distanceSource": "road"
   },
   {
    "code": "11103762",
@@ -3057,7 +3300,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 153.84,
+   "durationMin": 114,
+   "distanceSource": "road"
   },
   {
    "code": "11102573",
@@ -3094,7 +3340,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 115.92,
+   "durationMin": 88,
+   "distanceSource": "road"
   },
   {
    "code": "11102728",
@@ -3125,7 +3374,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 90.72,
+   "durationMin": 76,
+   "distanceSource": "road"
   },
   {
    "code": "11102575",
@@ -3154,7 +3406,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.98,
+   "durationMin": 48,
+   "distanceSource": "road"
   },
   {
    "code": "11102852",
@@ -3177,7 +3432,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 135.72,
+   "durationMin": 113,
+   "distanceSource": "road"
   },
   {
    "code": "11102382",
@@ -3218,7 +3476,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 115.15,
+   "durationMin": 97,
+   "distanceSource": "road"
   },
   {
    "code": "11102835",
@@ -3248,7 +3509,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 90.99,
+   "durationMin": 77,
+   "distanceSource": "road"
   },
   {
    "code": "11102759",
@@ -3282,7 +3546,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 136.21,
+   "durationMin": 101,
+   "distanceSource": "road"
   },
   {
    "code": "500036",
@@ -3312,7 +3579,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 116.48,
+   "durationMin": 100,
+   "distanceSource": "road"
   },
   {
    "code": "11103398",
@@ -3346,7 +3616,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.61,
+   "durationMin": 48,
+   "distanceSource": "road"
   },
   {
    "code": "11102418",
@@ -3385,7 +3658,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 108.13,
+   "durationMin": 90,
+   "distanceSource": "road"
   },
   {
    "code": "11104123",
@@ -3414,7 +3690,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.95,
+   "durationMin": 55,
+   "distanceSource": "road"
   },
   {
    "code": "11102745",
@@ -3449,7 +3728,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 107.92,
+   "durationMin": 89,
+   "distanceSource": "road"
   },
   {
    "code": "11102438",
@@ -3485,7 +3767,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 81.07,
+   "durationMin": 64,
+   "distanceSource": "road"
   },
   {
    "code": "11102463",
@@ -3519,7 +3804,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 114.01,
+   "durationMin": 87,
+   "distanceSource": "road"
   },
   {
    "code": "11103726",
@@ -3554,7 +3842,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.25,
+   "durationMin": 47,
+   "distanceSource": "road"
   },
   {
    "code": "11102423",
@@ -3571,7 +3862,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 52.37,
+   "durationMin": 44,
+   "distanceSource": "road"
   },
   {
    "code": "11103325",
@@ -3608,7 +3902,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.22,
+   "durationMin": 49,
+   "distanceSource": "road"
   },
   {
    "code": "11102765",
@@ -3646,7 +3943,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.59,
+   "durationMin": 48,
+   "distanceSource": "road"
   },
   {
    "code": "11102749",
@@ -3673,7 +3973,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 74.99,
+   "durationMin": 58,
+   "distanceSource": "road"
   },
   {
    "code": "11103436",
@@ -3706,7 +4009,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 117.6,
+   "durationMin": 92,
+   "distanceSource": "road"
   },
   {
    "code": "500084",
@@ -3724,7 +4030,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 56.3,
+   "durationMin": 47,
+   "distanceSource": "road"
   },
   {
    "code": "11102935",
@@ -3741,7 +4050,10 @@
    "geoSource": "osm",
    "osmName": "S.L.K. Steel Company Limited, Samae Dam Subdistrict, Bang Khun Thian District, Ban Koh Pho, Bangkok, Don Kai Di, ยายชา, 10150, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 47.27,
+   "durationMin": 41,
+   "distanceSource": "road"
   },
   {
    "code": "11102445",
@@ -3766,7 +4078,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 77.18,
+   "durationMin": 59,
+   "distanceSource": "road"
   },
   {
    "code": "11103388",
@@ -3798,7 +4113,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 78.97,
+   "durationMin": 61,
+   "distanceSource": "road"
   },
   {
    "code": "500009",
@@ -3830,7 +4148,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 111.02,
+   "durationMin": 85,
+   "distanceSource": "road"
   },
   {
    "code": "11102605",
@@ -3861,7 +4182,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 54.23,
+   "durationMin": 47,
+   "distanceSource": "road"
   },
   {
    "code": "11102472",
@@ -3886,7 +4210,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 97.98,
+   "durationMin": 79,
+   "distanceSource": "road"
   },
   {
    "code": "11102409",
@@ -3906,7 +4233,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 46.83,
+   "durationMin": 44,
+   "distanceSource": "road"
   },
   {
    "code": "11103029",
@@ -3935,7 +4265,10 @@
    "geoSource": "osm",
    "osmName": "Hino Motors Manufacturing (thailand) Ltd. Suvarnabhumi Monozukuri Center, Khlong Suan Subdistrict, Khlong Suan Subdistrict Municipality, Bang Bo District, Samut Prakan Province, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 46.2,
+   "durationMin": 49,
+   "distanceSource": "road"
   },
   {
    "code": "11102481",
@@ -3968,7 +4301,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 32.57,
+   "durationMin": 30,
+   "distanceSource": "road"
   },
   {
    "code": "11103036",
@@ -3998,7 +4334,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 64.43,
+   "durationMin": 59,
+   "distanceSource": "road"
   },
   {
    "code": "11103376",
@@ -4023,7 +4362,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 95.5,
+   "durationMin": 77,
+   "distanceSource": "road"
   },
   {
    "code": "11102559",
@@ -4040,7 +4382,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 4.73,
+   "durationMin": 6,
+   "distanceSource": "road"
   },
   {
    "code": "11102556",
@@ -4063,7 +4408,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 129.62,
+   "durationMin": 97,
+   "distanceSource": "road"
   },
   {
    "code": "11102546",
@@ -4094,7 +4442,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 57.68,
+   "durationMin": 50,
+   "distanceSource": "road"
   },
   {
    "code": "11102482",
@@ -4126,7 +4477,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 56.72,
+   "durationMin": 50,
+   "distanceSource": "road"
   },
   {
    "code": "11102449",
@@ -4151,7 +4505,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 24.7,
+   "durationMin": 26,
+   "distanceSource": "road"
   },
   {
    "code": "11102750",
@@ -4170,7 +4527,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 74.92,
+   "durationMin": 57,
+   "distanceSource": "road"
   },
   {
    "code": "11102495",
@@ -4198,7 +4558,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 110.01,
+   "durationMin": 91,
+   "distanceSource": "road"
   },
   {
    "code": "11103384",
@@ -4232,7 +4595,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 79.45,
+   "durationMin": 62,
+   "distanceSource": "road"
   },
   {
    "code": "11102802",
@@ -4266,7 +4632,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 56.47,
+   "durationMin": 49,
+   "distanceSource": "road"
   },
   {
    "code": "11102537",
@@ -4303,7 +4672,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 155.21,
+   "durationMin": 116,
+   "distanceSource": "road"
   },
   {
    "code": "11102501",
@@ -4340,7 +4712,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 109.16,
+   "durationMin": 90,
+   "distanceSource": "road"
   },
   {
    "code": "11102410",
@@ -4371,7 +4746,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 57.26,
+   "durationMin": 49,
+   "distanceSource": "road"
   },
   {
    "code": "11103735",
@@ -4397,7 +4775,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 27.68,
+   "durationMin": 30,
+   "distanceSource": "road"
   },
   {
    "code": "11102713",
@@ -4417,7 +4798,10 @@
    "geoSource": "osm",
    "osmName": "JFE Steel Galvanizing (Thailand) Ltd., 3574, WHA Eastern Seaboard Industrial Estate 1, Ban Khao Kan Song, Pluak Daeng District, Si Racha District, Rayong Province, 21140, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 114.5,
+   "durationMin": 89,
+   "distanceSource": "road"
   },
   {
    "code": "11102978",
@@ -4455,7 +4839,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 51.56,
+   "durationMin": 41,
+   "distanceSource": "road"
   },
   {
    "code": "11102579",
@@ -4486,7 +4873,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 154.13,
+   "durationMin": 115,
+   "distanceSource": "road"
   },
   {
    "code": "11103193",
@@ -4516,7 +4906,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 153.12,
+   "durationMin": 113,
+   "distanceSource": "road"
   },
   {
    "code": "11102703",
@@ -4544,7 +4937,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.21,
+   "durationMin": 47,
+   "distanceSource": "road"
   },
   {
    "code": "11102441",
@@ -4566,7 +4962,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 82.06,
+   "durationMin": 64,
+   "distanceSource": "road"
   },
   {
    "code": "11103350",
@@ -4595,7 +4994,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 94.88,
+   "durationMin": 72,
+   "distanceSource": "road"
   },
   {
    "code": "11102397",
@@ -4632,7 +5034,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 113.72,
+   "durationMin": 96,
+   "distanceSource": "road"
   },
   {
    "code": "11102755",
@@ -4658,7 +5063,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 99.84,
+   "durationMin": 76,
+   "distanceSource": "road"
   },
   {
    "code": "11102969",
@@ -4693,7 +5101,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 154.95,
+   "durationMin": 116,
+   "distanceSource": "road"
   },
   {
    "code": "11102963",
@@ -4717,7 +5128,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 115.18,
+   "durationMin": 90,
+   "distanceSource": "road"
   },
   {
    "code": "11102934",
@@ -4747,7 +5161,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 22.57,
+   "durationMin": 21,
+   "distanceSource": "road"
   },
   {
    "code": "11103607",
@@ -4771,7 +5188,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 107.64,
+   "durationMin": 79,
+   "distanceSource": "road"
   },
   {
    "code": "11103563",
@@ -4799,7 +5219,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 117.87,
+   "durationMin": 92,
+   "distanceSource": "road"
   },
   {
    "code": "11102651",
@@ -4826,7 +5249,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 49.65,
+   "durationMin": 38,
+   "distanceSource": "road"
   },
   {
    "code": "500037",
@@ -4859,7 +5285,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 154.98,
+   "durationMin": 116,
+   "distanceSource": "road"
   },
   {
    "code": "11103287",
@@ -4887,7 +5316,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 86.24,
+   "durationMin": 73,
+   "distanceSource": "road"
   },
   {
    "code": "11102422",
@@ -4917,7 +5349,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.18,
+   "durationMin": 49,
+   "distanceSource": "road"
   },
   {
    "code": "11102993",
@@ -4954,7 +5389,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 155.01,
+   "durationMin": 116,
+   "distanceSource": "road"
   },
   {
    "code": "500018",
@@ -4983,7 +5421,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 48.96,
+   "durationMin": 45,
+   "distanceSource": "road"
   },
   {
    "code": "11103062",
@@ -5009,7 +5450,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 24.95,
+   "durationMin": 23,
+   "distanceSource": "road"
   },
   {
    "code": "11103296",
@@ -5036,7 +5480,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 282.55,
+   "durationMin": 213,
+   "distanceSource": "road"
   },
   {
    "code": "11102760",
@@ -5060,7 +5507,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 153.08,
+   "durationMin": 113,
+   "distanceSource": "road"
   },
   {
    "code": "11102431",
@@ -5086,7 +5536,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 57.35,
+   "durationMin": 50,
+   "distanceSource": "road"
   },
   {
    "code": "500016",
@@ -5113,7 +5566,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 154.9,
+   "durationMin": 116,
+   "distanceSource": "road"
   },
   {
    "code": "11102822",
@@ -5141,7 +5597,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 109.25,
+   "durationMin": 90,
+   "distanceSource": "road"
   },
   {
    "code": "11102787",
@@ -5169,7 +5628,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 75.64,
+   "durationMin": 60,
+   "distanceSource": "road"
   },
   {
    "code": "11102801",
@@ -5199,7 +5661,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 108.45,
+   "durationMin": 81,
+   "distanceSource": "road"
   },
   {
    "code": "500038",
@@ -5225,7 +5690,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 75.43,
+   "durationMin": 57,
+   "distanceSource": "road"
   },
   {
    "code": "11102424",
@@ -5249,7 +5717,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 24.84,
+   "durationMin": 22,
+   "distanceSource": "road"
   },
   {
    "code": "11102678",
@@ -5275,7 +5746,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 104.74,
+   "durationMin": 83,
+   "distanceSource": "road"
   },
   {
    "code": "11103313",
@@ -5300,7 +5774,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 107.36,
+   "durationMin": 79,
+   "distanceSource": "road"
   },
   {
    "code": "11102945",
@@ -5318,7 +5795,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 138.43,
+   "durationMin": 106,
+   "distanceSource": "road"
   },
   {
    "code": "11103393",
@@ -5338,7 +5818,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 22.95,
+   "durationMin": 20,
+   "distanceSource": "road"
   },
   {
    "code": "11102372",
@@ -5365,7 +5848,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 78.71,
+   "durationMin": 60,
+   "distanceSource": "road"
   },
   {
    "code": "11102437",
@@ -5391,7 +5877,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.05,
+   "durationMin": 48,
+   "distanceSource": "road"
   },
   {
    "code": "11103360",
@@ -5421,7 +5910,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 147.85,
+   "durationMin": 121,
+   "distanceSource": "road"
   },
   {
    "code": "11102910",
@@ -5448,7 +5940,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 24.93,
+   "durationMin": 22,
+   "distanceSource": "road"
   },
   {
    "code": "11102731",
@@ -5480,7 +5975,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 89.83,
+   "durationMin": 76,
+   "distanceSource": "road"
   },
   {
    "code": "11102629",
@@ -5504,7 +6002,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 79.36,
+   "durationMin": 60,
+   "distanceSource": "road"
   },
   {
    "code": "11102806",
@@ -5527,7 +6028,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 30.14,
+   "durationMin": 33,
+   "distanceSource": "road"
   },
   {
    "code": "11102725",
@@ -5550,7 +6054,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 51.62,
+   "durationMin": 41,
+   "distanceSource": "road"
   },
   {
    "code": "11102918",
@@ -5577,7 +6084,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 94.6,
+   "durationMin": 71,
+   "distanceSource": "road"
   },
   {
    "code": "11103315",
@@ -5606,7 +6116,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 108.51,
+   "durationMin": 90,
+   "distanceSource": "road"
   },
   {
    "code": "11102590",
@@ -5636,7 +6149,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 54.32,
+   "durationMin": 46,
+   "distanceSource": "road"
   },
   {
    "code": "11103410",
@@ -5658,7 +6174,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 108.77,
+   "durationMin": 81,
+   "distanceSource": "road"
   },
   {
    "code": "11102816",
@@ -5683,7 +6202,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 22.81,
+   "durationMin": 19,
+   "distanceSource": "road"
   },
   {
    "code": "11102581",
@@ -5710,7 +6232,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 110.67,
+   "durationMin": 86,
+   "distanceSource": "road"
   },
   {
    "code": "500040",
@@ -5737,7 +6262,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 155.18,
+   "durationMin": 117,
+   "distanceSource": "road"
   },
   {
    "code": "11103417",
@@ -5758,7 +6286,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 33.86,
+   "durationMin": 30,
+   "distanceSource": "road"
   },
   {
    "code": "11103847",
@@ -5789,7 +6320,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 57.05,
+   "durationMin": 51,
+   "distanceSource": "road"
   },
   {
    "code": "11104426",
@@ -5812,7 +6346,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 22.32,
+   "durationMin": 22,
+   "distanceSource": "road"
   },
   {
    "code": "11102988",
@@ -5839,7 +6376,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 81.76,
+   "durationMin": 65,
+   "distanceSource": "road"
   },
   {
    "code": "11103298",
@@ -5867,7 +6407,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.07,
+   "durationMin": 48,
+   "distanceSource": "road"
   },
   {
    "code": "11103553",
@@ -5895,7 +6438,10 @@
    "geoSource": "osm",
    "osmName": "Thai Summit Autoparts Industry Co., Ltd., Ban Khlong Bang Chalong, Bang Chalong Subdistrict, Bang Chalong Subdistrict Administrative Organization, Bang Phli District, Samut Prakan Province, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 20.92,
+   "durationMin": 22,
+   "distanceSource": "road"
   },
   {
    "code": "11102420",
@@ -5920,7 +6466,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 8.7,
+   "durationMin": 13,
+   "distanceSource": "road"
   },
   {
    "code": "11102694",
@@ -5946,7 +6495,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 56.54,
+   "durationMin": 50,
+   "distanceSource": "road"
   },
   {
    "code": "11102480",
@@ -5968,7 +6520,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 22.91,
+   "durationMin": 19,
+   "distanceSource": "road"
   },
   {
    "code": "11102376",
@@ -5993,7 +6548,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 54.96,
+   "durationMin": 46,
+   "distanceSource": "road"
   },
   {
    "code": "11102636",
@@ -6016,7 +6574,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 35.98,
+   "durationMin": 35,
+   "distanceSource": "road"
   },
   {
    "code": "11102405",
@@ -6043,7 +6604,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 23.13,
+   "durationMin": 20,
+   "distanceSource": "road"
   },
   {
    "code": "11103003",
@@ -6064,7 +6628,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 51.56,
+   "durationMin": 41,
+   "distanceSource": "road"
   },
   {
    "code": "11102762",
@@ -6091,7 +6658,10 @@
    "geoSource": "osm",
    "osmName": "Thai Summit Autoparts Industry Co., Ltd., Ban Khlong Bang Chalong, Bang Chalong Subdistrict, Bang Chalong Subdistrict Administrative Organization, Bang Phli District, Samut Prakan Province, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 20.92,
+   "durationMin": 22,
+   "distanceSource": "road"
   },
   {
    "code": "11104283",
@@ -6117,7 +6687,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 93.85,
+   "durationMin": 73,
+   "distanceSource": "road"
   },
   {
    "code": "11103492",
@@ -6141,7 +6714,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.57,
+   "durationMin": 47,
+   "distanceSource": "road"
   },
   {
    "code": "11102574",
@@ -6163,7 +6739,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 81.07,
+   "durationMin": 64,
+   "distanceSource": "road"
   },
   {
    "code": "11103396",
@@ -6187,7 +6766,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 53.99,
+   "durationMin": 44,
+   "distanceSource": "road"
   },
   {
    "code": "11102524",
@@ -6208,7 +6790,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 78.62,
+   "durationMin": 60,
+   "distanceSource": "road"
   },
   {
    "code": "11102487",
@@ -6235,7 +6820,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 146.46,
+   "durationMin": 119,
+   "distanceSource": "road"
   },
   {
    "code": "11102427",
@@ -6254,7 +6842,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 94.76,
+   "durationMin": 76,
+   "distanceSource": "road"
   },
   {
    "code": "11102545",
@@ -6275,7 +6866,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 20.82,
+   "durationMin": 17,
+   "distanceSource": "road"
   },
   {
    "code": "11102383",
@@ -6297,7 +6891,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 46.57,
+   "durationMin": 43,
+   "distanceSource": "road"
   },
   {
    "code": "11102569",
@@ -6326,7 +6923,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 65.46,
+   "durationMin": 61,
+   "distanceSource": "road"
   },
   {
    "code": "11103369",
@@ -6353,7 +6953,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 129.39,
+   "durationMin": 103,
+   "distanceSource": "road"
   },
   {
    "code": "11103268",
@@ -6376,7 +6979,10 @@
    "geoSource": "osm",
    "osmName": "Hitachi Industrial Technology (Thailand) Ltd., ถนนกบินทร์บุรีอินดัสทรีโซน, Kabinburi Industrial Zone, Nong Ki, Kabin Buri District, Prachin Buri Province, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 171.66,
+   "durationMin": 132,
+   "distanceSource": "road"
   },
   {
    "code": "11102712",
@@ -6401,7 +7007,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 109.11,
+   "durationMin": 91,
+   "distanceSource": "road"
   },
   {
    "code": "11102643",
@@ -6431,7 +7040,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 98.4,
+   "durationMin": 78,
+   "distanceSource": "road"
   },
   {
    "code": "500041",
@@ -6452,7 +7064,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 155.18,
+   "durationMin": 117,
+   "distanceSource": "road"
   },
   {
    "code": "11103472",
@@ -6476,7 +7091,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 88.09,
+   "durationMin": 78,
+   "distanceSource": "road"
   },
   {
    "code": "11102697",
@@ -6496,7 +7114,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 74.11,
+   "durationMin": 61,
+   "distanceSource": "road"
   },
   {
    "code": "11103385",
@@ -6522,7 +7143,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 83.14,
+   "durationMin": 63,
+   "distanceSource": "road"
   },
   {
    "code": "11102693",
@@ -6544,7 +7168,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 95.07,
+   "durationMin": 75,
+   "distanceSource": "road"
   },
   {
    "code": "11103318",
@@ -6571,7 +7198,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 25.02,
+   "durationMin": 22,
+   "distanceSource": "road"
   },
   {
    "code": "11103338",
@@ -6598,7 +7228,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 92.07,
+   "durationMin": 74,
+   "distanceSource": "road"
   },
   {
    "code": "11103375",
@@ -6627,7 +7260,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 56.77,
+   "durationMin": 48,
+   "distanceSource": "road"
   },
   {
    "code": "11102470",
@@ -6647,7 +7283,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 97.79,
+   "durationMin": 78,
+   "distanceSource": "road"
   },
   {
    "code": "11102657",
@@ -6674,7 +7313,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 54.31,
+   "durationMin": 44,
+   "distanceSource": "road"
   },
   {
    "code": "11102620",
@@ -6692,7 +7334,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 93.39,
+   "durationMin": 76,
+   "distanceSource": "road"
   },
   {
    "code": "11102722",
@@ -6716,7 +7361,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.01,
+   "durationMin": 48,
+   "distanceSource": "road"
   },
   {
    "code": "500012",
@@ -6739,7 +7387,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 154.87,
+   "durationMin": 116,
+   "distanceSource": "road"
   },
   {
    "code": "11102730",
@@ -6762,7 +7413,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 54.63,
+   "durationMin": 47,
+   "distanceSource": "road"
   },
   {
    "code": "11102461",
@@ -6782,7 +7436,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 25.25,
+   "durationMin": 22,
+   "distanceSource": "road"
   },
   {
    "code": "11102818",
@@ -6808,7 +7465,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 144.32,
+   "durationMin": 115,
+   "distanceSource": "road"
   },
   {
    "code": "11102536",
@@ -6831,7 +7491,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 134.83,
+   "durationMin": 99,
+   "distanceSource": "road"
   },
   {
    "code": "11103346",
@@ -6855,7 +7518,10 @@
    "geoSource": "osm",
    "osmName": "Yong Thai Rubber Industrial Co., Ltd., Bang Khun Thian Chai Thale Road, Samae Dam Subdistrict, Bang Khun Thian District, Bangkok, Krathum Lom, 10150, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 45.24,
+   "durationMin": 38,
+   "distanceSource": "road"
   },
   {
    "code": "11102453",
@@ -6879,7 +7545,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 128.01,
+   "durationMin": 100,
+   "distanceSource": "road"
   },
   {
    "code": "500091",
@@ -6901,7 +7570,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 80.03,
+   "durationMin": 61,
+   "distanceSource": "road"
   },
   {
    "code": "11102682",
@@ -6924,7 +7596,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 91.19,
+   "durationMin": 75,
+   "distanceSource": "road"
   },
   {
    "code": "11102587",
@@ -6947,7 +7622,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 22.63,
+   "durationMin": 18,
+   "distanceSource": "road"
   },
   {
    "code": "11103162",
@@ -6970,7 +7648,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 64.6,
+   "durationMin": 59,
+   "distanceSource": "road"
   },
   {
    "code": "11102672",
@@ -6994,7 +7675,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 54.93,
+   "durationMin": 46,
+   "distanceSource": "road"
   },
   {
    "code": "11102448",
@@ -7021,7 +7705,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 114.36,
+   "durationMin": 86,
+   "distanceSource": "road"
   },
   {
    "code": "11102972",
@@ -7038,7 +7725,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 90.97,
+   "durationMin": 77,
+   "distanceSource": "road"
   },
   {
    "code": "11102557",
@@ -7061,7 +7751,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 282.42,
+   "durationMin": 213,
+   "distanceSource": "road"
   },
   {
    "code": "11104485",
@@ -7084,7 +7777,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 56.73,
+   "durationMin": 47,
+   "distanceSource": "road"
   },
   {
    "code": "11102632",
@@ -7106,7 +7802,10 @@
    "geoSource": "osm",
    "osmName": "KPP Steel, 74/11, Soi Rama VI Soi 2, Jaratmung, Rong Mueang Subdistrict, Pathum Wan District, Bangkok, 10330, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 38.46,
+   "durationMin": 33,
+   "distanceSource": "road"
   },
   {
    "code": "11102522",
@@ -7127,7 +7826,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 94.85,
+   "durationMin": 76,
+   "distanceSource": "road"
   },
   {
    "code": "11102710",
@@ -7150,7 +7852,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 114.2,
+   "durationMin": 96,
+   "distanceSource": "road"
   },
   {
    "code": "11102568",
@@ -7172,7 +7877,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 107.89,
+   "durationMin": 89,
+   "distanceSource": "road"
   },
   {
    "code": "500093",
@@ -7187,7 +7895,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 64.12,
+   "durationMin": 58,
+   "distanceSource": "road"
   },
   {
    "code": "11102773",
@@ -7203,7 +7914,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 5.5,
+   "durationMin": 8,
+   "distanceSource": "road"
   },
   {
    "code": "11102379",
@@ -7228,7 +7942,10 @@
    "geoSource": "osm",
    "osmName": "Siam Okamoto Co., Ltd., 60/50, Liap Khlong Prem Prachakon Road, Ban Sala Phan, Chiang Rak Noi Subdistrict, Chiang Rak Noi Subdistrict Administrative Organization, Sam Khok District, Pathum Thani Province, 12120, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 83.15,
+   "durationMin": 69,
+   "distanceSource": "road"
   },
   {
    "code": "11103289",
@@ -7248,7 +7965,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 110.15,
+   "durationMin": 81,
+   "distanceSource": "road"
   },
   {
    "code": "11102577",
@@ -7272,7 +7992,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.36,
+   "durationMin": 49,
+   "distanceSource": "road"
   },
   {
    "code": "11102513",
@@ -7294,7 +8017,10 @@
    "geoSource": "osm",
    "osmName": "Nissan Motor Asia Pacific, Ban Ko Phichit, Sisa Chorakhe Yai Subdistrict, Sisa Chorakhe Yai Subdistrict Administrative Organization, Bang Sao Thong District, Samut Prakan Province, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 27.68,
+   "durationMin": 30,
+   "distanceSource": "road"
   },
   {
    "code": "11102417",
@@ -7319,7 +8045,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 152.97,
+   "durationMin": 111,
+   "distanceSource": "road"
   },
   {
    "code": "11102977",
@@ -7342,7 +8071,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 51.56,
+   "durationMin": 41,
+   "distanceSource": "road"
   },
   {
    "code": "11103322",
@@ -7365,7 +8097,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 52.03,
+   "durationMin": 41,
+   "distanceSource": "road"
   },
   {
    "code": "11102856",
@@ -7386,7 +8121,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 64.63,
+   "durationMin": 59,
+   "distanceSource": "road"
   },
   {
    "code": "500035",
@@ -7412,7 +8150,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 154.96,
+   "durationMin": 116,
+   "distanceSource": "road"
   },
   {
    "code": "11102390",
@@ -7431,7 +8172,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 74.65,
+   "durationMin": 63,
+   "distanceSource": "road"
   },
   {
    "code": "11102768",
@@ -7452,7 +8196,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 145.11,
+   "durationMin": 117,
+   "distanceSource": "road"
   },
   {
    "code": "11103406",
@@ -7470,7 +8217,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 132.5,
+   "durationMin": 101,
+   "distanceSource": "road"
   },
   {
    "code": "11102588",
@@ -7494,7 +8244,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 93.88,
+   "durationMin": 77,
+   "distanceSource": "road"
   },
   {
    "code": "11102623",
@@ -7518,7 +8271,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 108.99,
+   "durationMin": 91,
+   "distanceSource": "road"
   },
   {
    "code": "11102571",
@@ -7542,7 +8298,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 111.07,
+   "durationMin": 82,
+   "distanceSource": "road"
   },
   {
    "code": "11102637",
@@ -7565,7 +8324,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 153.89,
+   "durationMin": 114,
+   "distanceSource": "road"
   },
   {
    "code": "11102597",
@@ -7588,7 +8350,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 66.51,
+   "durationMin": 59,
+   "distanceSource": "road"
   },
   {
    "code": "11103811",
@@ -7611,7 +8376,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.95,
+   "durationMin": 55,
+   "distanceSource": "road"
   },
   {
    "code": "11102466",
@@ -7629,7 +8397,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 51.01,
+   "durationMin": 41,
+   "distanceSource": "road"
   },
   {
    "code": "11103606",
@@ -7650,7 +8421,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 117.17,
+   "durationMin": 90,
+   "distanceSource": "road"
   },
   {
    "code": "11102412",
@@ -7672,7 +8446,10 @@
    "geoSource": "osm",
    "osmName": "Petch Phai Sarn Auto Parts Limited Partnership, Phlapphla Chai Road, Yotse, Wat Thep Sirin Subdistrict, Pom Prap Sattru Phai District, Bangkok, 10100, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 38.98,
+   "durationMin": 34,
+   "distanceSource": "road"
   },
   {
    "code": "500048",
@@ -7692,7 +8469,10 @@
    "geoSource": "osm",
    "osmName": "Honda Trading Asia Rojana Branch, 3056, Ban Lao, Khan Ham Subdistrict, Khan Ham Subdistrict Administrative Organization, Uthai District, Phra Nakhon Si Ayutthaya Province, 13210, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 108.07,
+   "durationMin": 88,
+   "distanceSource": "road"
   },
   {
    "code": "11102508",
@@ -7714,7 +8494,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 56.54,
+   "durationMin": 49,
+   "distanceSource": "road"
   },
   {
    "code": "11102994",
@@ -7734,7 +8517,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 107.76,
+   "durationMin": 88,
+   "distanceSource": "road"
   },
   {
    "code": "11103248",
@@ -7757,7 +8543,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.68,
+   "durationMin": 55,
+   "distanceSource": "road"
   },
   {
    "code": "11102810",
@@ -7778,7 +8567,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 22.46,
+   "durationMin": 19,
+   "distanceSource": "road"
   },
   {
    "code": "11102582",
@@ -7798,7 +8590,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 94.78,
+   "durationMin": 72,
+   "distanceSource": "road"
   },
   {
    "code": "11103342",
@@ -7819,7 +8614,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 127.05,
+   "durationMin": 99,
+   "distanceSource": "road"
   },
   {
    "code": "11103267",
@@ -7840,7 +8638,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 154.68,
+   "durationMin": 112,
+   "distanceSource": "road"
   },
   {
    "code": "11102594",
@@ -7859,7 +8660,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 113.62,
+   "durationMin": 86,
+   "distanceSource": "road"
   },
   {
    "code": "500055",
@@ -7875,7 +8679,10 @@
    "geoSource": "osm",
    "osmName": "Honda Trading Asia Rojana Branch, 3056, Ban Lao, Khan Ham Subdistrict, Khan Ham Subdistrict Administrative Organization, Uthai District, Phra Nakhon Si Ayutthaya Province, 13210, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 108.07,
+   "durationMin": 88,
+   "distanceSource": "road"
   },
   {
    "code": "11102618",
@@ -7893,7 +8700,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 51.26,
+   "durationMin": 42,
+   "distanceSource": "road"
   },
   {
    "code": "500050",
@@ -7914,7 +8724,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 20.9,
+   "durationMin": 18,
+   "distanceSource": "road"
   },
   {
    "code": "500077",
@@ -7936,7 +8749,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 24.18,
+   "durationMin": 21,
+   "distanceSource": "road"
   },
   {
    "code": "11102748",
@@ -7959,7 +8775,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 108.12,
+   "durationMin": 89,
+   "distanceSource": "road"
   },
   {
    "code": "11103820",
@@ -7978,7 +8797,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 51.33,
+   "durationMin": 42,
+   "distanceSource": "road"
   },
   {
    "code": "500007",
@@ -7998,7 +8820,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 91.91,
+   "durationMin": 74,
+   "distanceSource": "road"
   },
   {
    "code": "11102778",
@@ -8019,7 +8844,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 93.68,
+   "durationMin": 77,
+   "distanceSource": "road"
   },
   {
    "code": "11103270",
@@ -8038,7 +8866,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 107.65,
+   "durationMin": 78,
+   "distanceSource": "road"
   },
   {
    "code": "11103297",
@@ -8058,7 +8889,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 116.12,
+   "durationMin": 88,
+   "distanceSource": "road"
   },
   {
    "code": "11102489",
@@ -8076,7 +8910,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 284.77,
+   "durationMin": 215,
+   "distanceSource": "road"
   },
   {
    "code": "500069",
@@ -8095,7 +8932,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.28,
+   "durationMin": 49,
+   "distanceSource": "road"
   },
   {
    "code": "11102927",
@@ -8117,7 +8957,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 87.78,
+   "durationMin": 73,
+   "distanceSource": "road"
   },
   {
    "code": "11102975",
@@ -8137,7 +8980,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 117.18,
+   "durationMin": 90,
+   "distanceSource": "road"
   },
   {
    "code": "11102395",
@@ -8159,7 +9005,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 108.52,
+   "durationMin": 81,
+   "distanceSource": "road"
   },
   {
    "code": "500034",
@@ -8175,7 +9024,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 154.96,
+   "durationMin": 116,
+   "distanceSource": "road"
   },
   {
    "code": "11102776",
@@ -8196,7 +9048,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 56.46,
+   "durationMin": 49,
+   "distanceSource": "road"
   },
   {
    "code": "11103224",
@@ -8215,7 +9070,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 98.02,
+   "durationMin": 79,
+   "distanceSource": "road"
   },
   {
    "code": "11102401",
@@ -8235,7 +9093,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 26.63,
+   "durationMin": 27,
+   "distanceSource": "road"
   },
   {
    "code": "11103380",
@@ -8258,7 +9119,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 57.77,
+   "durationMin": 51,
+   "distanceSource": "road"
   },
   {
    "code": "11104172",
@@ -8279,7 +9143,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 79.16,
+   "durationMin": 62,
+   "distanceSource": "road"
   },
   {
    "code": "11103010",
@@ -8300,7 +9167,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 64.46,
+   "durationMin": 58,
+   "distanceSource": "road"
   },
   {
    "code": "11102548",
@@ -8321,7 +9191,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 20.8,
+   "durationMin": 17,
+   "distanceSource": "road"
   },
   {
    "code": "11102825",
@@ -8340,7 +9213,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 23.08,
+   "durationMin": 21,
+   "distanceSource": "road"
   },
   {
    "code": "11102387",
@@ -8360,7 +9236,10 @@
    "geoSource": "osm",
    "osmName": "Honda Motorcycle Logistics (Thailand) Co., Ltd., 410, นิคมอุตสาหกรรมลาดกระบัง, Lad Krabang Industrial Estate, Lam Pla Thio Subdistrict, Lat Krabang District, Bangkok, 10520, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 37.56,
+   "durationMin": 42,
+   "distanceSource": "road"
   },
   {
    "code": "11103286",
@@ -8382,7 +9261,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 109.73,
+   "durationMin": 91,
+   "distanceSource": "road"
   },
   {
    "code": "11102608",
@@ -8403,7 +9285,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 51.21,
+   "durationMin": 39,
+   "distanceSource": "road"
   },
   {
    "code": "11104328",
@@ -8420,7 +9305,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 54.28,
+   "durationMin": 45,
+   "distanceSource": "road"
   },
   {
    "code": "11103180",
@@ -8440,7 +9328,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 136.38,
+   "durationMin": 119,
+   "distanceSource": "road"
   },
   {
    "code": "500070",
@@ -8460,7 +9351,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 51.46,
+   "durationMin": 41,
+   "distanceSource": "road"
   },
   {
    "code": "11102565",
@@ -8481,7 +9375,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 135.11,
+   "durationMin": 112,
+   "distanceSource": "road"
   },
   {
    "code": "11102416",
@@ -8498,7 +9395,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 97.82,
+   "durationMin": 76,
+   "distanceSource": "road"
   },
   {
    "code": "11102808",
@@ -8517,7 +9417,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 130.77,
+   "durationMin": 99,
+   "distanceSource": "road"
   },
   {
    "code": "11102541",
@@ -8537,7 +9440,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 91.23,
+   "durationMin": 75,
+   "distanceSource": "road"
   },
   {
    "code": "11102613",
@@ -8560,7 +9466,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 116.25,
+   "durationMin": 101,
+   "distanceSource": "road"
   },
   {
    "code": "11103259",
@@ -8581,7 +9490,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 32.82,
+   "durationMin": 32,
+   "distanceSource": "road"
   },
   {
    "code": "11102997",
@@ -8599,7 +9511,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 56.44,
+   "durationMin": 48,
+   "distanceSource": "road"
   },
   {
    "code": "500098",
@@ -8618,7 +9533,10 @@
    "geoSource": "osm",
    "osmName": "Honda Motorcycle Logistics (Thailand) Co., Ltd., 410, นิคมอุตสาหกรรมลาดกระบัง, Lad Krabang Industrial Estate, Lam Pla Thio Subdistrict, Lat Krabang District, Bangkok, 10520, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 37.56,
+   "durationMin": 42,
+   "distanceSource": "road"
   },
   {
    "code": "11102542",
@@ -8638,7 +9556,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 20.87,
+   "durationMin": 17,
+   "distanceSource": "road"
   },
   {
    "code": "11104131",
@@ -8657,7 +9578,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 62.69,
+   "durationMin": 50,
+   "distanceSource": "road"
   },
   {
    "code": "11102433",
@@ -8676,7 +9600,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 105.99,
+   "durationMin": 78,
+   "distanceSource": "road"
   },
   {
    "code": "11102525",
@@ -8698,7 +9625,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 154.86,
+   "durationMin": 116,
+   "distanceSource": "road"
   },
   {
    "code": "11102406",
@@ -8721,7 +9651,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 8.4,
+   "durationMin": 13,
+   "distanceSource": "road"
   },
   {
    "code": "500097",
@@ -8740,7 +9673,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 23.53,
+   "durationMin": 19,
+   "distanceSource": "road"
   },
   {
    "code": "11102498",
@@ -8758,7 +9694,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 4.82,
+   "durationMin": 6,
+   "distanceSource": "road"
   },
   {
    "code": "11103589",
@@ -8779,7 +9718,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 155.87,
+   "durationMin": 117,
+   "distanceSource": "road"
   },
   {
    "code": "11102981",
@@ -8798,7 +9740,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 116.92,
+   "durationMin": 90,
+   "distanceSource": "road"
   },
   {
    "code": "11102486",
@@ -8814,7 +9759,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 6.01,
+   "durationMin": 9,
+   "distanceSource": "road"
   },
   {
    "code": "11102625",
@@ -8832,7 +9780,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 5.6,
+   "durationMin": 8,
+   "distanceSource": "road"
   },
   {
    "code": "11104388",
@@ -8849,7 +9800,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 153.49,
+   "durationMin": 114,
+   "distanceSource": "road"
   },
   {
    "code": "11103079",
@@ -8865,7 +9819,10 @@
    "geoSource": "osm",
    "osmName": "Sci Space, Atom Square, Pathum Wan Subdistrict, Pathum Wan District, Bangkok, 10330, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 36.9,
+   "durationMin": 31,
+   "distanceSource": "road"
   },
   {
    "code": "11104029",
@@ -8881,7 +9838,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 107.22,
+   "durationMin": 79,
+   "distanceSource": "road"
   },
   {
    "code": "11103504",
@@ -8904,7 +9864,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 51.43,
+   "durationMin": 42,
+   "distanceSource": "road"
   },
   {
    "code": "11102602",
@@ -8924,7 +9887,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 136.14,
+   "durationMin": 101,
+   "distanceSource": "road"
   },
   {
    "code": "11102414",
@@ -8941,7 +9907,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 20.03,
+   "durationMin": 17,
+   "distanceSource": "road"
   },
   {
    "code": "11102700",
@@ -8962,7 +9931,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.69,
+   "durationMin": 49,
+   "distanceSource": "road"
   },
   {
    "code": "11102851",
@@ -8981,7 +9953,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 51.75,
+   "durationMin": 41,
+   "distanceSource": "road"
   },
   {
    "code": "11103112",
@@ -8998,7 +9973,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 57,
+   "durationMin": 51,
+   "distanceSource": "road"
   },
   {
    "code": "11102408",
@@ -9015,7 +9993,10 @@
    "geoSource": "osm",
    "osmName": "KPP Steel, 74/11, Soi Rama VI Soi 2, Jaratmung, Rong Mueang Subdistrict, Pathum Wan District, Bangkok, 10330, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 38.46,
+   "durationMin": 33,
+   "distanceSource": "road"
   },
   {
    "code": "11103240",
@@ -9032,7 +10013,10 @@
    "geoSource": "osm",
    "osmName": "C, Soi Ulit, Sama Han, Khlong Toei Subdistrict, Khlong Toei District, Bangkok, 10110, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 35.55,
+   "durationMin": 32,
+   "distanceSource": "road"
   },
   {
    "code": "11103175",
@@ -9049,7 +10033,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 51.12,
+   "durationMin": 39,
+   "distanceSource": "road"
   },
   {
    "code": "11102515",
@@ -9065,7 +10052,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 116.96,
+   "durationMin": 101,
+   "distanceSource": "road"
   },
   {
    "code": "11102596",
@@ -9082,7 +10072,10 @@
    "geoSource": "osm",
    "osmName": "Asian Parts Manufacturing Co., Ltd, 50, หมู่ที่ 4, Ban Chang, Ban Chang Subdistrict, Ban Chang Subdistrict Administrative Organization, Uthai District, Phra Nakhon Si Ayutthaya Province, 13210, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 107.72,
+   "durationMin": 87,
+   "distanceSource": "road"
   },
   {
    "code": "11104519",
@@ -9099,7 +10092,10 @@
    "geoSource": "osm",
    "osmName": "Zenix Aerospace Thailand F4, 3701, Nong Kham Subdistrict, Chao Phraya Surasak City Municipality, Si Racha District, Chon Buri Province, 20230, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 92.59,
+   "durationMin": 74,
+   "distanceSource": "road"
   },
   {
    "code": "11102444",
@@ -9116,7 +10112,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 33.68,
+   "durationMin": 30,
+   "distanceSource": "road"
   },
   {
    "code": "11102784",
@@ -9136,7 +10135,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 63.99,
+   "durationMin": 53,
+   "distanceSource": "road"
   },
   {
    "code": "11102766",
@@ -9155,7 +10157,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.61,
+   "durationMin": 48,
+   "distanceSource": "road"
   },
   {
    "code": "11102474",
@@ -9173,7 +10178,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 145.4,
+   "durationMin": 118,
+   "distanceSource": "road"
   },
   {
    "code": "11103571",
@@ -9190,7 +10198,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 15.11,
+   "durationMin": 15,
+   "distanceSource": "road"
   },
   {
    "code": "11102757",
@@ -9209,7 +10220,10 @@
    "geoSource": "osm",
    "osmName": "A.J.P. Accounting Limited Partnership, Soi Lang Wat Hua Lamphong Yaek 1, Santiphap, Si Phraya Subdistrict, Bang Rak District, Bangkok, 10500, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 36.5,
+   "durationMin": 31,
+   "distanceSource": "road"
   },
   {
    "code": "11102456",
@@ -9226,7 +10240,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 93.41,
+   "durationMin": 76,
+   "distanceSource": "road"
   },
   {
    "code": "11102900",
@@ -9243,7 +10260,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 21.94,
+   "durationMin": 18,
+   "distanceSource": "road"
   },
   {
    "code": "11102630",
@@ -9260,7 +10280,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 88.49,
+   "durationMin": 73,
+   "distanceSource": "road"
   },
   {
    "code": "11102858",
@@ -9280,7 +10303,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 60.79,
+   "durationMin": 46,
+   "distanceSource": "road"
   },
   {
    "code": "11102600",
@@ -9297,7 +10323,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 80.39,
+   "durationMin": 62,
+   "distanceSource": "road"
   },
   {
    "code": "11103066",
@@ -9317,7 +10346,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 56.16,
+   "durationMin": 56,
+   "distanceSource": "road"
   },
   {
    "code": "11102815",
@@ -9334,7 +10366,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 29.78,
+   "durationMin": 27,
+   "distanceSource": "road"
   },
   {
    "code": "11102511",
@@ -9352,7 +10387,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 23.32,
+   "durationMin": 21,
+   "distanceSource": "road"
   },
   {
    "code": "11102885",
@@ -9373,7 +10411,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 92.76,
+   "durationMin": 74,
+   "distanceSource": "road"
   },
   {
    "code": "11102521",
@@ -9391,7 +10432,10 @@
    "geoSource": "osm",
    "osmName": "Bangkok Pacific Steel Co., Ltd., Ban Wat Mai, Nai Khlong Bang Pla Kot Subdistrict, Nai Khlong Bang Pla Kot Subdistrict Administrative Organization, Phra Samut Chedi District, Samut Prakan Province, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 33.7,
+   "durationMin": 31,
+   "distanceSource": "road"
   },
   {
    "code": "11102855",
@@ -9410,7 +10454,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 56.1,
+   "durationMin": 49,
+   "distanceSource": "road"
   },
   {
    "code": "11103442",
@@ -9429,7 +10476,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 117.24,
+   "durationMin": 90,
+   "distanceSource": "road"
   },
   {
    "code": "11102872",
@@ -9446,7 +10496,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 54.61,
+   "durationMin": 47,
+   "distanceSource": "road"
   },
   {
    "code": "11103014",
@@ -9461,7 +10514,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 2.43,
+   "durationMin": 3,
+   "distanceSource": "road"
   },
   {
    "code": "11102499",
@@ -9477,7 +10533,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 132.69,
+   "durationMin": 101,
+   "distanceSource": "road"
   },
   {
    "code": "11103371",
@@ -9497,7 +10556,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 56.61,
+   "durationMin": 48,
+   "distanceSource": "road"
   },
   {
    "code": "500015",
@@ -9516,7 +10578,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 95.48,
+   "durationMin": 77,
+   "distanceSource": "road"
   },
   {
    "code": "11102875",
@@ -9534,7 +10599,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 107.17,
+   "durationMin": 79,
+   "distanceSource": "road"
   },
   {
    "code": "11102631",
@@ -9552,7 +10620,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 24.05,
+   "durationMin": 20,
+   "distanceSource": "road"
   },
   {
    "code": "11103218",
@@ -9570,7 +10641,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 128.23,
+   "durationMin": 102,
+   "distanceSource": "road"
   },
   {
    "code": "11102779",
@@ -9587,7 +10661,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 94.64,
+   "durationMin": 78,
+   "distanceSource": "road"
   },
   {
    "code": "11103550",
@@ -9605,7 +10682,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 89.71,
+   "durationMin": 77,
+   "distanceSource": "road"
   },
   {
    "code": "11102428",
@@ -9624,7 +10704,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 21.02,
+   "durationMin": 17,
+   "distanceSource": "road"
   },
   {
    "code": "11102679",
@@ -9645,7 +10728,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 94.11,
+   "durationMin": 75,
+   "distanceSource": "road"
   },
   {
    "code": "11102699",
@@ -9664,7 +10750,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 113.74,
+   "durationMin": 95,
+   "distanceSource": "road"
   },
   {
    "code": "11102921",
@@ -9683,7 +10772,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 155.66,
+   "durationMin": 113,
+   "distanceSource": "road"
   },
   {
    "code": "11102393",
@@ -9702,7 +10794,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 108.57,
+   "durationMin": 81,
+   "distanceSource": "road"
   },
   {
    "code": "11102459",
@@ -9719,7 +10814,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 45.43,
+   "durationMin": 42,
+   "distanceSource": "road"
   },
   {
    "code": "11103343",
@@ -9738,7 +10836,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 51.46,
+   "durationMin": 42,
+   "distanceSource": "road"
   },
   {
    "code": "11102604",
@@ -9755,7 +10856,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 51.22,
+   "durationMin": 39,
+   "distanceSource": "road"
   },
   {
    "code": "11102415",
@@ -9772,7 +10876,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 20.04,
+   "durationMin": 17,
+   "distanceSource": "road"
   },
   {
    "code": "500081",
@@ -9787,7 +10894,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 27.69,
+   "durationMin": 23,
+   "distanceSource": "road"
   },
   {
    "code": "11102436",
@@ -9803,7 +10913,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 33,
+   "durationMin": 34,
+   "distanceSource": "road"
   },
   {
    "code": "11104113",
@@ -9821,7 +10934,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 93.78,
+   "durationMin": 77,
+   "distanceSource": "road"
   },
   {
    "code": "11103400",
@@ -9838,7 +10954,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 57.33,
+   "durationMin": 50,
+   "distanceSource": "road"
   },
   {
    "code": "11102465",
@@ -9856,7 +10975,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 27.21,
+   "durationMin": 42,
+   "distanceSource": "road"
   },
   {
    "code": "11102547",
@@ -9873,7 +10995,10 @@
    "geoSource": "osm",
    "osmName": "Thai-China Non-Ferrous Metals International Co.,Ltd., 9, Soi Si Lom 3, Soi Phiphat 2 Community, Si Lom Subdistrict, Bang Rak District, Bangkok, 10500, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 35.94,
+   "durationMin": 30,
+   "distanceSource": "road"
   },
   {
    "code": "11102407",
@@ -9891,7 +11016,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 65.43,
+   "durationMin": 60,
+   "distanceSource": "road"
   },
   {
    "code": "11102479",
@@ -9910,7 +11038,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.97,
+   "durationMin": 48,
+   "distanceSource": "road"
   },
   {
    "code": "11102771",
@@ -9927,7 +11058,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 78.93,
+   "durationMin": 59,
+   "distanceSource": "road"
   },
   {
    "code": "11102386",
@@ -9946,7 +11080,10 @@
    "geoSource": "osm",
    "osmName": "Honda Motorcycle Logistics (Thailand) Co., Ltd., 410, นิคมอุตสาหกรรมลาดกระบัง, Lad Krabang Industrial Estate, Lam Pla Thio Subdistrict, Lat Krabang District, Bangkok, 10520, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 37.56,
+   "durationMin": 42,
+   "distanceSource": "road"
   },
   {
    "code": "11102647",
@@ -9963,7 +11100,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 117.19,
+   "durationMin": 102,
+   "distanceSource": "road"
   },
   {
    "code": "11102398",
@@ -9981,7 +11121,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 56.71,
+   "durationMin": 46,
+   "distanceSource": "road"
   },
   {
    "code": "11102589",
@@ -10000,7 +11143,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 93.86,
+   "durationMin": 77,
+   "distanceSource": "road"
   },
   {
    "code": "11104416",
@@ -10015,7 +11161,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 62.61,
+   "durationMin": 57,
+   "distanceSource": "road"
   },
   {
    "code": "11102726",
@@ -10036,7 +11185,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 54.99,
+   "durationMin": 48,
+   "distanceSource": "road"
   },
   {
    "code": "11102670",
@@ -10052,7 +11204,10 @@
    "geoSource": "osm",
    "osmName": "Toyota Tsusho (Thailand) Company Limited, Asok-Din Daeng Road, Din Daeng Subdistrict, Din Daeng District, Bangkok, 10400, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 36.33,
+   "durationMin": 32,
+   "distanceSource": "road"
   },
   {
    "code": "11102740",
@@ -10069,7 +11224,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 33,
+   "durationMin": 29,
+   "distanceSource": "road"
   },
   {
    "code": "11103007",
@@ -10084,7 +11242,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 61.52,
+   "durationMin": 50,
+   "distanceSource": "road"
   },
   {
    "code": "500023",
@@ -10099,7 +11260,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 109.6,
+   "durationMin": 82,
+   "distanceSource": "road"
   },
   {
    "code": "11102526",
@@ -10117,7 +11281,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 143.49,
+   "durationMin": 115,
+   "distanceSource": "road"
   },
   {
    "code": "500014",
@@ -10137,7 +11304,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 50.38,
+   "durationMin": 40,
+   "distanceSource": "road"
   },
   {
    "code": "11102619",
@@ -10155,7 +11325,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 33.87,
+   "durationMin": 74,
+   "distanceSource": "road"
   },
   {
    "code": "11102823",
@@ -10171,7 +11344,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 154.82,
+   "durationMin": 116,
+   "distanceSource": "road"
   },
   {
    "code": "11104218",
@@ -10188,7 +11364,10 @@
    "geoSource": "osm",
    "osmName": "SAIC Motor, Nong Phai Kaeo, Ban Bueng District, Chon Buri Province, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 104.36,
+   "durationMin": 78,
+   "distanceSource": "road"
   },
   {
    "code": "11102488",
@@ -10207,7 +11386,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 22.27,
+   "durationMin": 22,
+   "distanceSource": "road"
   },
   {
    "code": "11102708",
@@ -10226,7 +11408,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 55.25,
+   "durationMin": 47,
+   "distanceSource": "road"
   },
   {
    "code": "11102457",
@@ -10245,7 +11430,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 156.83,
+   "durationMin": 114,
+   "distanceSource": "road"
   },
   {
    "code": "11103608",
@@ -10264,7 +11452,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 90.4,
+   "durationMin": 76,
+   "distanceSource": "road"
   },
   {
    "code": "11103334",
@@ -10282,7 +11473,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 51.89,
+   "durationMin": 40,
+   "distanceSource": "road"
   },
   {
    "code": "11103348",
@@ -10299,7 +11493,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 127.24,
+   "durationMin": 100,
+   "distanceSource": "road"
   },
   {
    "code": "11103352",
@@ -10317,7 +11514,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 54.72,
+   "durationMin": 45,
+   "distanceSource": "road"
   },
   {
    "code": "11102683",
@@ -10335,7 +11535,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 108.45,
+   "durationMin": 81,
+   "distanceSource": "road"
   },
   {
    "code": "11102502",
@@ -10352,7 +11555,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 50.19,
+   "durationMin": 39,
+   "distanceSource": "road"
   },
   {
    "code": "11103389",
@@ -10372,7 +11578,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 108.37,
+   "durationMin": 81,
+   "distanceSource": "road"
   },
   {
    "code": "11102391",
@@ -10389,7 +11598,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 47.23,
+   "durationMin": 46,
+   "distanceSource": "road"
   },
   {
    "code": "500013",
@@ -10408,7 +11620,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 50.38,
+   "durationMin": 40,
+   "distanceSource": "road"
   },
   {
    "code": "11102373",
@@ -10425,7 +11640,10 @@
    "geoSource": "osm",
    "osmName": "Cotco Metal Works Public Company Limited, Thung Khru Subdistrict, Thung Khru District, Bangkok, 10140, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 34.69,
+   "durationMin": 31,
+   "distanceSource": "road"
   },
   {
    "code": "11103150",
@@ -10442,7 +11660,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 153.41,
+   "durationMin": 112,
+   "distanceSource": "road"
   },
   {
    "code": "11103013",
@@ -10460,7 +11681,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 54.31,
+   "durationMin": 44,
+   "distanceSource": "road"
   },
   {
    "code": "11102593",
@@ -10479,7 +11703,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 24.71,
+   "durationMin": 22,
+   "distanceSource": "road"
   },
   {
    "code": "11103405",
@@ -10496,7 +11723,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 96.22,
+   "durationMin": 80,
+   "distanceSource": "road"
   },
   {
    "code": "11102656",
@@ -10513,7 +11743,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 154.44,
+   "durationMin": 112,
+   "distanceSource": "road"
   },
   {
    "code": "11102896",
@@ -10532,7 +11765,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 29.79,
+   "durationMin": 31,
+   "distanceSource": "road"
   },
   {
    "code": "11102676",
@@ -10549,7 +11785,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 65.78,
+   "durationMin": 60,
+   "distanceSource": "road"
   },
   {
    "code": "11103367",
@@ -10567,7 +11806,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 147.74,
+   "durationMin": 121,
+   "distanceSource": "road"
   },
   {
    "code": "11103560",
@@ -10587,7 +11829,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 59.46,
+   "durationMin": 50,
+   "distanceSource": "road"
   },
   {
    "code": "11103273",
@@ -10604,7 +11849,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 94.36,
+   "durationMin": 74,
+   "distanceSource": "road"
   },
   {
    "code": "12100005",
@@ -10622,7 +11870,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 116.57,
+   "durationMin": 100,
+   "distanceSource": "road"
   },
   {
    "code": "11102595",
@@ -10638,7 +11889,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 9.42,
+   "durationMin": 13,
+   "distanceSource": "road"
   },
   {
    "code": "11102516",
@@ -10657,7 +11911,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 108.4,
+   "durationMin": 81,
+   "distanceSource": "road"
   },
   {
    "code": "500061",
@@ -10673,7 +11930,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 106.73,
+   "durationMin": 78,
+   "distanceSource": "road"
   },
   {
    "code": "11102527",
@@ -10692,7 +11952,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 109.52,
+   "durationMin": 91,
+   "distanceSource": "road"
   },
   {
    "code": "500047",
@@ -10708,7 +11971,10 @@
    "geoSource": "osm",
    "osmName": "Honda Trading Asia Rojana Branch, 3056, Ban Lao, Khan Ham Subdistrict, Khan Ham Subdistrict Administrative Organization, Uthai District, Phra Nakhon Si Ayutthaya Province, 13210, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 108.07,
+   "durationMin": 88,
+   "distanceSource": "road"
   },
   {
    "code": "11104316",
@@ -10728,7 +11994,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 95.88,
+   "durationMin": 76,
+   "distanceSource": "road"
   },
   {
    "code": "500027",
@@ -10746,7 +12015,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 59.78,
+   "durationMin": 51,
+   "distanceSource": "road"
   },
   {
    "code": "11102685",
@@ -10763,7 +12035,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 57.65,
+   "durationMin": 50,
+   "distanceSource": "road"
   },
   {
    "code": "11102838",
@@ -10780,7 +12055,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 94.12,
+   "durationMin": 76,
+   "distanceSource": "road"
   },
   {
    "code": "500025",
@@ -10798,7 +12076,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 155.64,
+   "durationMin": 117,
+   "distanceSource": "road"
   },
   {
    "code": "11103663",
@@ -10814,7 +12095,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 56.16,
+   "durationMin": 49,
+   "distanceSource": "road"
   },
   {
    "code": "11102394",
@@ -10832,7 +12116,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 108.55,
+   "durationMin": 81,
+   "distanceSource": "road"
   },
   {
    "code": "11104210",
@@ -10849,7 +12136,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 90,
+   "durationMin": 76,
+   "distanceSource": "road"
   },
   {
    "code": "11102933",
@@ -10868,7 +12158,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 22.57,
+   "durationMin": 23,
+   "distanceSource": "road"
   },
   {
    "code": "11102531",
@@ -10886,7 +12179,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 54.96,
+   "durationMin": 55,
+   "distanceSource": "road"
   },
   {
    "code": "11102782",
@@ -10905,7 +12201,10 @@
    "geoSource": "osm",
    "osmName": "A, Phetchahueng Road, Moo 9, Ban Song Khanong, Song Khanong Subdistrict, Song Khanong Subdistrict Administrative Organization, Phra Pradaeng District, Samut Prakan Province, 10130, Thailand",
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 27.9,
+   "durationMin": 30,
+   "distanceSource": "road"
   },
   {
    "code": "500100",
@@ -10920,7 +12219,10 @@
    "geoSource": "area",
    "osmName": null,
    "radiusM": 300,
-   "updatedAt": null
+   "updatedAt": null,
+   "distanceKm": 107.15,
+   "durationMin": 88,
+   "distanceSource": "road"
   }
  ]
 }

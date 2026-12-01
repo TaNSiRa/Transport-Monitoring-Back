@@ -107,14 +107,28 @@ function step(key, items) {
   };
 }
 
-/** The five stations, in the shape /internal/dashboard returns. */
-export function overviewSteps(rows) {
+/**
+ * The five stations, in the shape /internal/dashboard returns.
+ *
+ * STEP 4-2 counts TRUCKS back at the plant when [trucks] (soi8/trucks.js) is
+ * given — the office's rule since 2026-11-30 — instead of SOI8's fo_status.
+ */
+export function overviewSteps(rows, trucks = null) {
   const it = buildItems(rows);
+  const truckItems = trucks
+    ? trucks.map((t) => ({
+        title: t.plate,
+        tag: t.state === 'out' ? 'ยังไม่กลับโรงงาน' : t.state === 'waiting' ? 'ยังไม่ออก' : '',
+        done: t.state === 'returned',
+      }))
+    : it.truck;
+  const s42 = step('step42', truckItems);
+  if (trucks) s42.sub = 'นับรถที่กลับถึงโรงงานแล้ว';
   return [
     step('step1', it.picking),
     step('step2', it.createInv),
     step('step3', it.finalInsp),
     step('step41', it.customer),
-    step('step42', it.truck),
+    s42,
   ];
 }

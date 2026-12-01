@@ -11,11 +11,15 @@
 // describe one consistent day.
 //
 // Each truck leaves the yard at its own time, drives to its FO locations in
-// order (straight lines — a mockup, not a router), unloads, and drives back.
+// order (straight lines — a mockup, not a router), unloads, and drives back;
+// FOs of a later round (plan/rounds.js) wait for the truck to come back.
 // Two trucks are parked at a customer for good, mid-delivery, and two have no
 // job that day (one of them offline).
 
-import { trucksInPlan } from '../plan/day.js';
+import { trucksInPlan, releaseMs } from '../plan/day.js';
+import { assignRounds } from '../plan/rounds.js';
+import { plateKey } from '../util/plate.js';
+import { onSettingsChange } from '../settings/store.js';
 import { AREAS, nearestArea } from '../plan/areas.js';
 import { getMaster } from '../master/store.js';
 
@@ -28,9 +32,26 @@ export function localMidnight(at) {
   return Math.floor((at + TZ_MS) / DAY) * DAY - TZ_MS;
 }
 
-/** TP's yard (Soi 8) — every run starts and ends here. */
-const YARD = [13.6693, 100.6425];
-const YARD_ADDRESS = 'ลานจอดรถ TP ซอย 8 แขวงบางนา กรุงเทพมหานคร';
+/**
+ * The plant (ไทยปาร์คเกอร์ไรซิ่ง โรงงานเคมี บางปู) — every run starts and ends
+ * here. Follows the plant position in the settings (setDemoYard), so demo
+ * trucks really leave and come back through the plant radius.
+ */
+let YARD = [13.5443, 100.6661];
+const YARD_ADDRESS = 'ไทยปาร์คเกอร์ไรซิ่ง โรงงานเคมี นิคมอุตสาหกรรมบางปู สมุทรปราการ';
+
+export function setDemoYard(lat, lng) {
+  if (Number.isFinite(lat) && Number.isFinite(lng)) YARD = [lat, lng];
+}
+// The plant moved on the customer page: demo trucks leave from the new spot at once.
+onSettingsChange((s) => setDemoYard(s.get('plant_lat'), s.get('plant_lng')));
+
+/**
+ * Trucks that pull over on the way out (not at a customer) for this many
+ * minutes — so the outside-parking alerts (15 / 30 min) have something to
+ * catch in the mockup.
+ */
+const ROADSIDE_STOP = { 'ผท-3236': 18, '71-1363': 34, 'ยข-1520': 22 };
 
 /** Trucks that stay at a customer for good, mid-delivery. */
 const PARKED_AT_CUSTOMER = {
@@ -133,17 +154,46 @@ function buildFleet(now) {
       let t0 = midnight + (6 * 60 + 40 + i * 17) * MIN;
       let pos = YARD;
       v.segs.push({ k: 'park', from: -Infinity, to: t0, at: YARD });
-      for (const fo of fos) {
+      // A second round (released hours after the first, plan/rounds.js): back
+      // to the plant first, and out again once its FO is released.
+      const { rounds } = assignRounds(fos, {
+        releaseAt: (fo) => releaseMs(fo, now, { future: true }),
+        visitAt: () => null,
+        dayStart: midnight,
+      });
+      rounds.forEach(({ fo, round }, k) => {
+        if (k > 0 && round !== rounds[k - 1].round) {
+          const back = driveMs(pos, YARD);
+          v.segs.push({ k: 'drive', from: t0, to: t0 + back, a: pos, b: YARD, fo: null });
+          t0 += back;
+          const out = Math.max(t0 + 15 * MIN, (releaseMs(fo, now, { future: true }) ?? t0) + 8 * MIN);
+          v.segs.push({ k: 'park', from: t0, to: out, at: YARD });
+          t0 = out;
+          pos = YARD;
+        }
         const dest = locationOf(fo);
         const at = [dest.lat, dest.lng];
         const d = driveMs(pos, at);
-        v.segs.push({ k: 'drive', from: t0, to: t0 + d, a: pos, b: at, fo });
-        t0 += d;
+        const rest = k === 0 ? ROADSIDE_STOP[plate] : null;
+        if (rest) {
+          // pull over 45% of the way there, then carry on
+          const mid = [pos[0] + (at[0] - pos[0]) * 0.45, pos[1] + (at[1] - pos[1]) * 0.45];
+          const d1 = Math.round(d * 0.45);
+          v.segs.push({ k: 'drive', from: t0, to: t0 + d1, a: pos, b: mid, fo });
+          t0 += d1;
+          v.segs.push({ k: 'rest', from: t0, to: t0 + rest * MIN, at: mid, fo });
+          t0 += rest * MIN;
+          v.segs.push({ k: 'drive', from: t0, to: t0 + (d - d1), a: mid, b: at, fo });
+          t0 += d - d1;
+        } else {
+          v.segs.push({ k: 'drive', from: t0, to: t0 + d, a: pos, b: at, fo });
+          t0 += d;
+        }
         const dwell = (25 + (hash(fo.foId) % 30)) * MIN; // unloading 25–54 min
         v.segs.push({ k: 'stop', from: t0, to: t0 + dwell, at, fo });
         t0 += dwell;
         pos = at;
-      }
+      });
       const back = driveMs(pos, YARD);
       v.segs.push({ k: 'drive', from: t0, to: t0 + back, a: pos, b: YARD, fo: null });
       v.segs.push({ k: 'park', from: t0 + back, to: Infinity, at: YARD });
@@ -200,6 +250,9 @@ function stateAt(v, t) {
       status = seg.status ?? (t - seg.from < 3 * MIN ? 'IDLE' : 'PARK');
       address = `${seg.fo.locationName} (${seg.fo.route})`;
       doorOpen = true;
+    } else if (seg.k === 'rest') {
+      status = t - seg.from < 10 * MIN ? 'IDLE' : 'PARK';
+      address = `ข้างทาง · ใกล้${nearestArea(lat, lng)}`;
     }
   }
   const fuel = v.noFuelSensor ? -1 : Math.max(4, Math.round(v.fuelBase - kmDone * v.burn));
@@ -289,6 +342,45 @@ export function demoTracks(startMs, endMs) {
     const pb = playbackOf(v, startMs, endMs);
     return { vehicleInfo: pb.vehicleInfo, data: pb.data };
   });
+}
+
+/**
+ * What the tracker would have recorded today from the mockup, worked out
+ * straight from the demo fleet — no database, no SIAMGPS. The trips page uses
+ * this while its plan is the mockup day, so real trucks (live GPS, live
+ * TRANSPORT_TRIP rows) never mix into a plan they are not driving.
+ *
+ * → { visits: Map customerCode → [{ vehicleId, plate, from, to, counted }],
+ *     plantTrips: Map plateKey → [{ status, departAt, returnAt }],
+ *     parks: Map plateKey → [{ startAt, level }] (open ones only) }
+ */
+export function demoDay(now = Date.now(), { visitMin = 2, parkAlert1 = 15, parkAlert2 = 30 } = {}) {
+  const iso = (ms) => (ms == null ? null : new Date(ms).toISOString());
+  const visits = new Map();
+  const plantTrips = new Map();
+  const parks = new Map();
+  for (const v of buildFleet(now)) {
+    if (v.lastSeenMin != null) continue; // the offline spare never moves
+    const key = plateKey(v.plate);
+    const trips = [];
+    for (const s of v.segs) {
+      if (s.from > now) break;
+      if (s.k === 'drive' && s.a === YARD) {
+        trips.push({ status: 'out', departAt: s.from, returnAt: null });
+      } else if (s.k === 'drive' && s.b === YARD && s.to <= now && trips.length) {
+        Object.assign(trips.at(-1), { status: 'returned', returnAt: s.to });
+      } else if (s.k === 'stop' && s.fo) {
+        const left = s.to <= now ? s.to : null;
+        const list = visits.get(s.fo.locationCode) ?? visits.set(s.fo.locationCode, []).get(s.fo.locationCode);
+        list.push({ vehicleId: v.id, plate: v.plate, from: iso(s.from), to: iso(left), counted: left != null && left - s.from >= visitMin * MIN });
+      } else if (s.k === 'rest' && s.to > now) {
+        const m = (now - s.from) / MIN;
+        if (m >= parkAlert1) parks.set(key, [{ startAt: s.from, level: m >= parkAlert2 ? 2 : 1 }]);
+      }
+    }
+    if (trips.length) plantTrips.set(key, trips);
+  }
+  return { visits, plantTrips, parks };
 }
 
 /** The plan day's delivery locations as geofence customers. */

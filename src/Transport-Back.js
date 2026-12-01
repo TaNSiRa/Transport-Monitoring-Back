@@ -7,6 +7,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { internalRouter } from './routes/internal.js';
 import { gpsRouter } from './routes/gps.js';
+import { requireAuth } from './auth/auth.js';
+import { loadMaster, masterSource } from './master/store.js';
+import { startTracker } from './tracker/engine.js';
 
 const PORT = config.port;
 
@@ -15,10 +18,11 @@ app.use(cors());
 app.use(express.json({ limit: '1mb' }));
 
 // Everything here is for the office dashboard, inside the company network.
-app.use('/internal', internalRouter);
 // SIAMGPS lives on the internet, but only this process may dial it — the
-// dashboard reaches the trackers through here, never directly.
-app.use('/internal/gps', gpsRouter);
+// dashboard reaches the trackers through here, never directly. Both need a
+// login (SOI8 users); /internal/auth/login itself is open.
+app.use('/internal/gps', requireAuth, gpsRouter);
+app.use('/internal', internalRouter);
 
 app.get('/health', (_req, res) => res.json({ ok: true }));
 
@@ -42,9 +46,15 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: 'INTERNAL', message: err.message });
 });
 
+await loadMaster();
+await startTracker();
+
 app.listen(PORT, () => {
-  console.log(`\n  Transport Monitoring mock backend`);
+  console.log(`\n  Transport Monitoring backend`);
   console.log(`  ────────────────────────────────────────────`);
+  console.log(`  database            ${config.db.server} / ${config.db.database}  (--db=${config.db.target})`);
+  console.log(`  login               ${config.auth.source === 'soi8' ? `SOI8 ${config.soi8.base} (ผู้ใช้จริง)` : 'SOI8_Operator_Name ในฐานข้อมูลข้างบน'}`);
+  console.log(`  customer master    ${masterSource() === 'db' ? 'TRANSPORT_MASTER_CUSTOMER' : 'customers.json (ต่อฐานข้อมูลไม่ได้)'}`);
   console.log(`  internal (on-prem)  http://localhost:${PORT}/internal/dashboard`);
   console.log(`  gps      (siamgps)  http://localhost:${PORT}/internal/gps/status`);
   console.log(

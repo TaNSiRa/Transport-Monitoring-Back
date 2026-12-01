@@ -60,8 +60,47 @@ function oneOf(key, choices) {
   return value;
 }
 
+// Which SQL Server: `npm run dev` passes --db=local (127.0.0.1, for testing),
+// `npm start` passes --db=server (172.23.10.39, production). DB_TARGET in the
+// environment works too. Only the chosen target's keys are required.
+const dbArg = process.argv.find((a) => a.startsWith('--db='))?.slice(5);
+const DB_TARGET = (dbArg ?? process.env.DB_TARGET ?? '').trim().toLowerCase();
+if (!['local', 'server'].includes(DB_TARGET)) {
+  problems.push('ไม่ได้เลือกฐานข้อมูล — รันด้วย npm run dev (local) / npm start (server) หรือตั้ง DB_TARGET=local|server');
+}
+const dbPrefix = DB_TARGET === 'server' ? 'DB_SERVER_' : 'DB_LOCAL_';
+
+// Where login checks user/password: `db` = SOI8_Operator_Name in the database
+// above (normal), `soi8` = SOI8's own login endpoint (test the real users of
+// 172.23.10.39 while the TRANSPORT_* tables stay on 127.0.0.1:
+// `npm run dev:real`).
+const authArg = process.argv.find((a) => a.startsWith('--auth='))?.slice(7);
+const AUTH_SOURCE = (authArg ?? process.env.AUTH_SOURCE ?? 'db').trim().toLowerCase();
+if (!['db', 'soi8'].includes(AUTH_SOURCE)) problems.push(`--auth=${AUTH_SOURCE} ต้องเป็น db | soi8`);
+
 export const config = {
   port: num('PORT'),
+  db: {
+    target: DB_TARGET,
+    server: str(`${dbPrefix}HOST`),
+    port: num(`${dbPrefix}PORT`),
+    database: str(`${dbPrefix}DATABASE`),
+    user: str(`${dbPrefix}USER`),
+    password: str(`${dbPrefix}PASSWORD`),
+  },
+  auth: {
+    // Signs the login tokens. Any long random string; changing it signs
+    // everybody out.
+    secret: str('AUTH_SECRET'),
+    source: AUTH_SOURCE,
+    tokenDays: num('AUTH_TOKEN_DAYS'),
+  },
+  line: {
+    // Messaging API channel access token. The group id is a setting (page).
+    token: str('LINE_CHANNEL_TOKEN', { allowEmpty: true }),
+  },
+  // Road distance service for new customers' distance from the plant.
+  osrmBase: str('OSRM_BASE'),
   soi8: {
     base: str('SOI8_API_BASE'),
     timeoutMs: num('SOI8_TIMEOUT_MS'),

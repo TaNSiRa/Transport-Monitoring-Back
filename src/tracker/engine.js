@@ -1,0 +1,532 @@
+// The tracker: reads every truck's GPS position on a timer and turns it into
+// events in the database, sending LINE alerts as it goes.
+//
+//   leaves the plant radius            → TRANSPORT_TRIP (status out)
+//   enters a customer's radius         → TRANSPORT_GEOFENCE_VISIT (enter_time)
+//   leaves it again                    → exit_time; enter + exit = delivered
+//   inside a customer over N min       → LINE "อยู่ที่ลูกค้าเกิน N นาที"
+//   parked outside customers/plant     → TRANSPORT_PARKING once over 15 min,
+//                                         LINE at 15 and again at 30 min
+//   back inside the plant radius       → trip returned, LINE trip summary
+//
+// Every number above is a setting (TRANSPORT_SETTING, Settings page), read
+// again on every tick.
+//
+// Records come from SIAMGPS (or the mockup — only when record_demo_data is
+// on). On start the tracker catches up from where it stopped (per vehicle,
+// TRANSPORT_TRACKER_STATE) using playback, so a restart loses nothing; alerts
+// for events older than alert_max_age_min are logged as "skipped", not sent.
+
+import * as siamgps from '../siamgps/client.js';
+import { resolve } from '../siamgps/source.js';
+import { demoPlayback, demoRealtimeList, demoVehicles, setDemoYard } from '../siamgps/demo.js';
+import { query } from '../db/pool.js';
+import { getSettings, onSettingsChange } from '../settings/store.js';
+import { geofenceCustomers, getMaster } from '../master/store.js';
+import { driverOf } from '../master/drivers.js';
+import { distanceM } from '../geofence/detect.js';
+import { sendLine } from '../line/line.js';
+import * as msg from '../line/messages.js';
+import { toDb, fromDb, bkkDate, bkkMidnight } from '../util/time.js';
+
+const MIN = 60_000;
+const MAX_BACKFILL_MS = 3 * 24 * 3600_000 - MIN; // SIAMGPS playback limit
+const PLAYBACK_CHUNK_MS = 12 * 3600_000;
+
+/** vehicleId → state (see newState). */
+const vehicles = new Map();
+
+export const status = {
+  running: false,
+  source: null,
+  recording: false,
+  lastTick: null,
+  lastError: null,
+  note: null,
+  vehicles: 0,
+  backfilled: false,
+};
+
+function newState(vehicleId, plate) {
+  return {
+    vehicleId,
+    plate,
+    lastTime: null,
+    lastLat: null,
+    lastLng: null,
+    lastMileage: null,
+    lastSpeed: 0,
+    lastStatus: null,
+    lastPlace: null,
+    atPlant: null, // unknown until the first record
+    trip: null, // { id, departAt, startMileage, km }
+    visit: null, // { id, code, name, enterAt, lat, lng, alerted }
+    park: null, // { id, startAt, lat, lng, place, level }
+  };
+}
+
+// ── reading a SIAMGPS record ────────────────────────────────────────────────
+
+function parse(rec) {
+  const loc = rec.location ?? rec.localtion;
+  const c = loc?.coordinates;
+  const time = Date.parse(rec.time);
+  if (!Array.isArray(c) || Number.isNaN(time)) return null;
+  const lat = Number(c[1]);
+  const lng = Number(c[0]);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0)) return null;
+  return {
+    time,
+    lat,
+    lng,
+    speed: Number(rec.speed) || 0,
+    mileage: Number.isFinite(Number(rec.mileage)) ? Number(rec.mileage) : null,
+    status: rec.vehicleStatus ?? null,
+    place: rec.geoLocation?.sGeo ?? null,
+  };
+}
+
+const plateOf = (info) => (info?._vehiPlateNo ?? '').trim() || (info?._name ?? '').trim();
+
+// ── geometry ────────────────────────────────────────────────────────────────
+
+function customerAt(customers, lat, lng) {
+  let best = null;
+  let bestD = Infinity;
+  for (const c of customers) {
+    const d = distanceM(lat, lng, c.lat, c.lng);
+    if (d <= c.radiusM && d < bestD) {
+      best = c;
+      bestD = d;
+    }
+  }
+  return best;
+}
+
+function nearestCustomer(customers, lat, lng) {
+  let best = null;
+  let bestD = Infinity;
+  for (const c of customers) {
+    const d = distanceM(lat, lng, c.lat, c.lng);
+    if (d < bestD) {
+      best = c;
+      bestD = d;
+    }
+  }
+  return best ? { name: best.name, km: Math.round(bestD / 100) / 10 } : null;
+}
+
+const mins = (a, b) => Math.max(0, Math.round((b - a) / MIN));
+
+// ── the state machine, one record at a time ─────────────────────────────────
+
+async function handle(v, r, ctx) {
+  const { s, customers, plant, source, now } = ctx;
+  if (v.lastTime != null && r.time <= v.lastTime) return;
+
+  const inPlant = distanceM(r.lat, r.lng, plant.lat, plant.lng) <= plant.radius;
+  const cust = inPlant ? null : customerAt(customers, r.lat, r.lng);
+  const stopped = r.speed < s.get('stopped_speed_kmh');
+  const fresh = (eventAt) => now - eventAt <= s.get('alert_max_age_min') * MIN;
+  const driver = await driverOf(v.plate);
+  const dv = driver ? { name: driver.fullName, phone: driver.phone } : null;
+
+  // distance driven this trip (mileage is better, this is the fallback)
+  if (v.trip && v.lastLat != null) {
+    const step = distanceM(v.lastLat, v.lastLng, r.lat, r.lng);
+    if (step < 20_000) v.trip.km += step / 1000;
+  }
+
+  // ── leaving a customer / parking ends before anything else starts ──
+  if (v.visit && (!cust || cust.code !== v.visit.code)) await closeVisit(v, r.time, s);
+  if (v.park && (inPlant || cust || !stopped || distanceM(v.park.lat, v.park.lng, r.lat, r.lng) > s.get('park_move_m'))) {
+    await closePark(v, r.time);
+  }
+
+  // ── trip: plant out / plant in ──
+  if (v.atPlant === null) {
+    v.atPlant = inPlant;
+    if (!inPlant && !v.trip) await openTrip(v, r, source, dv); // first seen already out
+  } else if (v.atPlant && !inPlant) {
+    v.atPlant = false;
+    if (!v.trip) await openTrip(v, r, source, dv);
+  } else if (!v.atPlant && inPlant) {
+    v.atPlant = true;
+    if (v.trip) await closeTrip(v, r, ctx, dv, fresh);
+  }
+
+  // ── customer radius ──
+  if (cust && !v.visit) {
+    const [row] = await query(
+      `INSERT INTO dbo.TRANSPORT_GEOFENCE_VISIT
+         (trip_id, vehicle_id, plate, driver_name, customer_code, customer_name, enter_time, lat, lng, source)
+       OUTPUT INSERTED.id
+       VALUES (@trip, @vid, @plate, @driver, @code, @name, @at, @lat, @lng, @source)`,
+      {
+        trip: v.trip?.id ?? null, vid: v.vehicleId, plate: v.plate, driver: dv?.name ?? null,
+        code: cust.code, name: cust.name, at: toDb(r.time), lat: cust.lat, lng: cust.lng, source,
+      },
+    );
+    v.visit = { id: row.id, code: cust.code, name: cust.name, enterAt: r.time, lat: cust.lat, lng: cust.lng, alerted: false };
+  }
+  if (v.visit && !v.visit.alerted) {
+    const limit = s.get('customer_dwell_alert_min');
+    const minutes = mins(v.visit.enterAt, r.time);
+    if (minutes >= limit) {
+      v.visit.alerted = true;
+      const crossedAt = v.visit.enterAt + limit * MIN;
+      const m = msg.customerDwell({
+        plate: v.plate, driver: dv, customerName: v.visit.name, customerCode: v.visit.code,
+        lat: r.lat, lng: r.lng, enterAt: v.visit.enterAt, minutes, thresholdMin: limit,
+        distanceKm: getMaster(v.visit.code)?.distanceKm ?? null, tripDepartAt: v.trip?.departAt ?? null,
+        demo: source === 'demo', at: r.time,
+      });
+      await sendLine('customer_dwell', m, {
+        plate: v.plate, refId: v.visit.id, skip: fresh(crossedAt) ? null : 'เหตุการณ์เก่า (ตามข้อมูลย้อนหลัง)',
+      });
+      await query('UPDATE dbo.TRANSPORT_GEOFENCE_VISIT SET alert_sent_at = @at WHERE id = @id', {
+        at: toDb(now), id: v.visit.id,
+      });
+    }
+  }
+
+  // ── parked outside every customer and the plant ──
+  if (!inPlant && !cust && stopped && !v.park) {
+    v.park = { id: null, startAt: r.time, lat: r.lat, lng: r.lng, place: r.place, level: 0 };
+  }
+  if (v.park) {
+    const minutes = mins(v.park.startAt, r.time);
+    const l1 = s.get('outside_park_alert1_min');
+    const l2 = s.get('outside_park_alert2_min');
+    const level = minutes >= l2 ? 2 : minutes >= l1 ? 1 : 0;
+    if (level > 0 && !v.park.id) {
+      const [row] = await query(
+        `INSERT INTO dbo.TRANSPORT_PARKING
+           (trip_id, vehicle_id, plate, driver_name, start_time, lat, lng, location_text, source)
+         OUTPUT INSERTED.id
+         VALUES (@trip, @vid, @plate, @driver, @start, @lat, @lng, @place, @source)`,
+        {
+          trip: v.trip?.id ?? null, vid: v.vehicleId, plate: v.plate, driver: dv?.name ?? null,
+          start: toDb(v.park.startAt), lat: v.park.lat, lng: v.park.lng, place: v.park.place ?? r.place, source,
+        },
+      );
+      v.park.id = row.id;
+    }
+    // one alert per threshold passed (both if the tracker catches up past both)
+    for (const lv of [1, 2]) {
+      if (level < lv || v.park.level >= lv) continue;
+      v.park.level = lv;
+      const limit = lv === 1 ? l1 : l2;
+      const m = msg.outsidePark({
+        plate: v.plate, driver: dv, level: lv, thresholdMin: limit, level1Min: l1, lat: v.park.lat, lng: v.park.lng,
+        place: v.park.place ?? r.place, startAt: v.park.startAt, minutes,
+        engine: r.status === 'IDLE' ? 'ติดเครื่อง' : r.status === 'PARK' ? 'ดับเครื่อง' : null,
+        nearest: nearestCustomer(customers, v.park.lat, v.park.lng), demo: source === 'demo', at: r.time,
+      });
+      const crossedAt = v.park.startAt + limit * MIN;
+      await sendLine(lv === 1 ? 'outside_park_1' : 'outside_park_2', m, {
+        plate: v.plate, refId: v.park.id, skip: fresh(crossedAt) ? null : 'เหตุการณ์เก่า (ตามข้อมูลย้อนหลัง)',
+      });
+      await query(
+        `UPDATE dbo.TRANSPORT_PARKING SET alert_level = @lv, ${lv === 1 ? 'alert1_sent_at' : 'alert2_sent_at'} = @at WHERE id = @id`,
+        { lv, at: toDb(now), id: v.park.id },
+      );
+    }
+  }
+
+  v.lastTime = r.time;
+  v.lastLat = r.lat;
+  v.lastLng = r.lng;
+  v.lastSpeed = r.speed;
+  v.lastStatus = r.status;
+  v.lastPlace = r.place;
+  if (r.mileage != null) v.lastMileage = r.mileage;
+}
+
+async function openTrip(v, r, source, dv) {
+  const [row] = await query(
+    `INSERT INTO dbo.TRANSPORT_TRIP (vehicle_id, plate, driver_name, trip_date, depart_time, status, start_mileage, source)
+     OUTPUT INSERTED.id
+     VALUES (@vid, @plate, @driver, @date, @at, 'out', @mileage, @source)`,
+    {
+      vid: v.vehicleId, plate: v.plate, driver: dv?.name ?? null, date: bkkDate(r.time),
+      at: toDb(r.time), mileage: r.mileage ?? v.lastMileage, source,
+    },
+  );
+  v.trip = { id: row.id, departAt: r.time, startMileage: r.mileage ?? v.lastMileage, km: 0 };
+}
+
+async function closeVisit(v, at, s) {
+  const minutes = mins(v.visit.enterAt, at);
+  if (minutes < s.get('visit_min_minutes')) {
+    // drove through the circle without stopping — not a delivery
+    await query('DELETE FROM dbo.TRANSPORT_GEOFENCE_VISIT WHERE id = @id AND alert_sent_at IS NULL', { id: v.visit.id });
+  } else {
+    await query(
+      'UPDATE dbo.TRANSPORT_GEOFENCE_VISIT SET exit_time = @at, duration_min = @m, delivered = 1 WHERE id = @id',
+      { at: toDb(at), m: minutes, id: v.visit.id },
+    );
+  }
+  v.visit = null;
+}
+
+async function closePark(v, at) {
+  if (v.park.id) {
+    await query('UPDATE dbo.TRANSPORT_PARKING SET end_time = @at, duration_min = @m WHERE id = @id', {
+      at: toDb(at), m: mins(v.park.startAt, at), id: v.park.id,
+    });
+  }
+  v.park = null;
+}
+
+async function closeTrip(v, r, ctx, dv, fresh) {
+  const { s, source, now } = ctx;
+  const t = v.trip;
+  v.trip = null;
+  const minutes = mins(t.departAt, r.time);
+  const byMileage =
+    t.startMileage != null && r.mileage != null && r.mileage > t.startMileage ? (r.mileage - t.startMileage) / 1000 : null;
+  const km = Math.round((byMileage ?? t.km) * 100) / 100;
+
+  const visits = await query(
+    `SELECT customer_code, customer_name, enter_time, exit_time, duration_min, delivered
+     FROM dbo.TRANSPORT_GEOFENCE_VISIT WHERE trip_id = @id ORDER BY enter_time`,
+    { id: t.id },
+  );
+  const parkings = await query(
+    `SELECT location_text, lat, lng, start_time, end_time, duration_min
+     FROM dbo.TRANSPORT_PARKING WHERE trip_id = @id ORDER BY start_time`,
+    { id: t.id },
+  );
+
+  if (minutes < s.get('trip_min_minutes') && !visits.length && !parkings.length) {
+    // a quick hop outside the gate, not a delivery run
+    await query('DELETE FROM dbo.TRANSPORT_TRIP WHERE id = @id', { id: t.id });
+    return;
+  }
+  await query(
+    `UPDATE dbo.TRANSPORT_TRIP SET return_time = @at, status = 'returned', distance_km = @km,
+       duration_min = @m, end_mileage = @mileage WHERE id = @id`,
+    { at: toDb(r.time), km, m: minutes, mileage: r.mileage ?? null, id: t.id },
+  );
+
+  const m = msg.tripSummary({
+    plate: v.plate,
+    driver: dv,
+    plantName: s.get('plant_name'),
+    departAt: t.departAt,
+    returnAt: r.time,
+    minutes,
+    distanceKm: km,
+    visits: visits.map((x) => ({
+      customerName: x.customer_name,
+      enterAt: fromDb(x.enter_time),
+      exitAt: fromDb(x.exit_time),
+      minutes: x.duration_min ?? 0,
+      delivered: !!x.delivered,
+    })),
+    parkings: parkings.map((p) => ({
+      place: p.location_text, lat: Number(p.lat), lng: Number(p.lng),
+      startAt: fromDb(p.start_time), endAt: fromDb(p.end_time), minutes: p.duration_min ?? 0,
+    })),
+    customerThresholdMin: s.get('customer_dwell_alert_min'),
+    park2Min: s.get('outside_park_alert2_min'),
+    demo: source === 'demo',
+  });
+  await sendLine('trip_summary', m, {
+    plate: v.plate, refId: t.id, skip: fresh(r.time) ? null : 'เหตุการณ์เก่า (ตามข้อมูลย้อนหลัง)',
+  });
+  await query('UPDATE dbo.TRANSPORT_TRIP SET summary_sent_at = @at WHERE id = @id', { at: toDb(now), id: t.id });
+}
+
+// ── persistence of the per-vehicle bookmark ─────────────────────────────────
+
+function snapshot(v) {
+  const { vehicleId, plate, ...rest } = v;
+  return JSON.stringify(rest);
+}
+
+async function saveState(v) {
+  if (v.lastTime == null) return;
+  await query(
+    `MERGE dbo.TRANSPORT_TRACKER_STATE AS t USING (SELECT @vid AS vehicle_id) AS s ON t.vehicle_id = s.vehicle_id
+     WHEN MATCHED THEN UPDATE SET plate = @plate, last_time = @at, state = @state, updated_at = GETDATE()
+     WHEN NOT MATCHED THEN INSERT (vehicle_id, plate, last_time, state) VALUES (@vid, @plate, @at, @state);`,
+    { vid: v.vehicleId, plate: v.plate, at: toDb(v.lastTime), state: snapshot(v) },
+  );
+}
+
+async function loadStates() {
+  const rows = await query('SELECT vehicle_id, plate, last_time, state FROM dbo.TRANSPORT_TRACKER_STATE');
+  for (const r of rows) {
+    const v = newState(r.vehicle_id, r.plate);
+    try {
+      Object.assign(v, JSON.parse(r.state ?? '{}'));
+    } catch {
+      // start this one afresh
+    }
+    v.lastTime = fromDb(r.last_time);
+    vehicles.set(v.vehicleId, v);
+  }
+}
+
+// ── data source ─────────────────────────────────────────────────────────────
+
+async function fetchRealtime() {
+  return resolve(
+    async () => (await siamgps.realtimeList()).data ?? [],
+    () => demoRealtimeList().data,
+  );
+}
+
+async function fetchVehicles(source) {
+  if (source === 'demo') return demoVehicles().data;
+  return (await siamgps.vehicles()).data ?? [];
+}
+
+async function fetchPlayback(source, vehicleId, from, to) {
+  const out = [];
+  for (let a = from; a < to; a += PLAYBACK_CHUNK_MS) {
+    const b = Math.min(to, a + PLAYBACK_CHUNK_MS);
+    const pb =
+      source === 'demo'
+        ? demoPlayback(vehicleId, a, b)
+        : await siamgps.playback(vehicleId, new Date(a).toISOString(), new Date(b).toISOString());
+    out.push(...(pb.data ?? []));
+  }
+  return out;
+}
+
+async function context(source) {
+  const s = await getSettings();
+  const plant = { lat: s.get('plant_lat'), lng: s.get('plant_lng'), radius: s.get('plant_radius_m') };
+  setDemoYard(plant.lat, plant.lng);
+  return { s, plant, customers: geofenceCustomers(), source, now: Date.now() };
+}
+
+/** Catches each vehicle up from its bookmark (or today's midnight) to now. */
+async function backfill(source) {
+  const ctx = await context(source);
+  const list = await fetchVehicles(source);
+  for (const info of list) {
+    const id = info._id;
+    let v = vehicles.get(id);
+    const floor = Math.max(ctx.now - MAX_BACKFILL_MS, bkkMidnight(ctx.now));
+    if (!v || v.lastTime == null || v.lastTime < ctx.now - MAX_BACKFILL_MS) {
+      v = newState(id, plateOf(info));
+      vehicles.set(id, v);
+    }
+    const from = v.lastTime != null ? v.lastTime + 1 : floor;
+    if (from >= ctx.now) continue;
+    try {
+      const recs = (await fetchPlayback(source, id, from, ctx.now)).map(parse).filter(Boolean).sort((a, b) => a.time - b.time);
+      for (const r of recs) await handle(v, r, ctx);
+      await saveState(v);
+    } catch (e) {
+      console.error(`[tracker] backfill ${v.plate}:`, e.message);
+    }
+  }
+}
+
+let timer = null;
+let busy = false;
+
+async function tick() {
+  if (busy) return;
+  busy = true;
+  try {
+    const s = await getSettings();
+    const { source, data } = await fetchRealtime();
+    status.source = source;
+    status.recording = source === 'live' || s.get('record_demo_data');
+    if (!status.recording) {
+      status.note = 'ไม่บันทึกเหตุการณ์ — ตอนนี้เป็นข้อมูล GPS จำลอง (เปิด "บันทึกข้อมูลจำลอง" ในหน้าตั้งค่าเพื่อทดสอบ)';
+      return;
+    }
+    status.note = null;
+    if (!status.backfilled) {
+      await backfill(source);
+      status.backfilled = true;
+    }
+    const ctx = await context(source);
+    for (const rec of data) {
+      const info = rec.vehicleInfo;
+      if (!info) continue;
+      let v = vehicles.get(info._id);
+      if (!v) {
+        v = newState(info._id, plateOf(info));
+        vehicles.set(info._id, v);
+      }
+      const r = parse(rec);
+      if (!r) continue;
+      try {
+        await handle(v, r, ctx);
+        await saveState(v);
+      } catch (e) {
+        console.error(`[tracker] ${v.plate}:`, e.message);
+      }
+    }
+    status.vehicles = vehicles.size;
+    status.lastTick = new Date().toISOString();
+    status.lastError = null;
+  } catch (e) {
+    status.lastError = e.message;
+    console.error('[tracker]', e.message);
+  } finally {
+    busy = false;
+  }
+}
+
+async function schedule() {
+  clearInterval(timer);
+  let sec = 60;
+  try {
+    sec = (await getSettings()).get('tracker_poll_sec');
+  } catch {
+    // keep 60
+  }
+  timer = setInterval(() => void tick(), sec * 1000);
+}
+
+export async function startTracker() {
+  if (status.running) return;
+  status.running = true;
+  try {
+    await loadStates();
+  } catch (e) {
+    status.lastError = `โหลดสถานะเดิมไม่ได้: ${e.message}`;
+  }
+  onSettingsChange(() => void schedule());
+  await schedule();
+  void tick();
+}
+
+/** What the tracker knows about each vehicle right now (for the pages). */
+export function liveState() {
+  const now = Date.now();
+  const out = new Map();
+  for (const v of vehicles.values()) {
+    out.set(v.vehicleId, {
+      plate: v.plate,
+      atPlant: v.atPlant,
+      trip: v.trip ? { id: v.trip.id, departAt: new Date(v.trip.departAt).toISOString() } : null,
+      visit: v.visit
+        ? { code: v.visit.code, name: v.visit.name, since: new Date(v.visit.enterAt).toISOString(), minutes: mins(v.visit.enterAt, now) }
+        : null,
+      park: v.park
+        ? { since: new Date(v.park.startAt).toISOString(), minutes: mins(v.park.startAt, now), place: v.park.place, level: v.park.level }
+        : null,
+    });
+  }
+  return out;
+}
+
+/** Forget everything for a fresh replay (local testing only). */
+export async function resetTracker() {
+  vehicles.clear();
+  status.backfilled = false;
+  await query('DELETE FROM dbo.TRANSPORT_TRACKER_STATE');
+  void tick();
+}
+
+export { tick as trackerTick };

@@ -2,12 +2,15 @@
 // (mot_name <> 'customer'), snapshotted read-only into backend/data/
 // soi8_day.json. "Today" in the mockup is that day replayed on today's clock.
 //
-// Every FO goes to exactly one delivery location (true in a year of data);
-// a truck with two FOs runs them one after the other.
+// Every FO goes to exactly one delivery location (true in a year of data).
+// A truck with two FOs either takes both on one run or comes back for a
+// second round — plan/rounds.js tells which from the release times (releaseAt
+// = fo_complete_time) and the plant trips.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { bkkMidnight } from '../util/time.js';
 
 const FILE = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -16,7 +19,7 @@ const FILE = path.resolve(
 
 let cache = null;
 
-/** { day, source, fos: [{ foId, plate, driver, mot, carrier, route, locationCode, locationName, customers, docs }] } */
+/** { day, source, fos: [{ foId, plate, driver, releaseAt, mot, carrier, route, locationCode, locationName, customers, docs }] } */
 export function loadDay() {
   if (cache) return cache;
   try {
@@ -27,7 +30,20 @@ export function loadDay() {
   return cache;
 }
 
-/** FOs grouped by truck plate, each in running order. */
+/**
+ * When [fo] was released at the gate (SOI8 fo_complete_time), replayed on the
+ * day of [now] like everything else in the mockup: epoch ms, or null when it
+ * has no release time. [future] keeps releases later than [now] (the demo
+ * plans the whole day ahead); otherwise they have not happened yet → null.
+ */
+export function releaseMs(fo, now = Date.now(), { future = false } = {}) {
+  const { day } = loadDay();
+  if (!fo.releaseAt || !day) return null;
+  const at = Date.parse(fo.releaseAt) + (bkkMidnight(now) - Date.parse(`${day}T00:00:00+07:00`));
+  return future || at <= now ? at : null;
+}
+
+/** FOs grouped by truck plate, in FO id order (plan/rounds.js gives the running order). */
 export function trucksInPlan() {
   const byPlate = new Map();
   for (const fo of loadDay().fos) {

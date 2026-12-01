@@ -16,6 +16,10 @@ import { SIAMGPS, SiamGpsError, PLAYBACK_MAX_MS } from '../siamgps/client.js';
 import { demoVehicles, demoRealtimeList, demoPlayback } from '../siamgps/demo.js';
 import { MODE, lastUpstream, resolve } from '../siamgps/source.js';
 import { today } from '../geofence/today.js';
+import { driverMap } from '../master/drivers.js';
+import { liveState } from '../tracker/engine.js';
+import { getSettings } from '../settings/store.js';
+import { plateKey } from '../util/plate.js';
 
 export const gpsRouter = Router();
 
@@ -32,6 +36,27 @@ function fail(res, e) {
     });
   }
   return res.status(500).json({ error: 'INTERNAL', message: e.message });
+}
+
+/**
+ * Adds two fields of ours to each realtime record: [driver] (from the driver
+ * master, matched by plate) and [tracker] (what the tracker knows: at the
+ * plant, at a customer since …, parked outside since …).
+ */
+async function enrich(payload) {
+  const drivers = await driverMap();
+  const live = liveState();
+  return {
+    ...payload,
+    data: (payload.data ?? []).map((r) => {
+      const d = drivers.get(plateKey(r.vehicleInfo?._vehiPlateNo));
+      return {
+        ...r,
+        driver: d ? { id: d.id, name: d.fullName, phone: d.phone, company: d.company, vehicleType: d.vehicleType } : null,
+        tracker: live.get(r.vehicleInfo?._id) ?? null,
+      };
+    }),
+  };
 }
 
 const envelope = ({ source, data, fallback }) => ({
@@ -53,14 +78,14 @@ gpsRouter.get('/vehicles', async (_req, res) => {
 /** GET /realtime/list — latest record of every vehicle. This is what the map polls. */
 gpsRouter.get('/realtime', async (_req, res) => {
   if (realtimeCache && Date.now() - realtimeCache.at < REALTIME_CACHE_MS) {
-    return res.json({ ...realtimeCache.payload, cached: true });
+    return res.json({ ...(await enrich(realtimeCache.payload)), cached: true });
   }
   try {
     const payload = envelope(
       await resolve(() => siamgps.realtimeList(), () => demoRealtimeList()),
     );
     realtimeCache = { at: Date.now(), payload };
-    res.json({ ...payload, cached: false });
+    res.json({ ...(await enrich(payload)), cached: false });
   } catch (e) {
     fail(res, e);
   }
@@ -112,8 +137,16 @@ gpsRouter.get('/playback', async (req, res) => {
 gpsRouter.get('/customers', async (_req, res) => {
   try {
     const t = await today();
-    const count = (s) => t.customers.filter((c) => c.status === s).length;
+    const s = await getSettings();
+    const count = (st) => t.customers.filter((c) => c.status === st).length;
     res.json({
+      // Where every trip starts and ends — drawn on the map with its radius.
+      plant: {
+        name: s.get('plant_name'),
+        lat: s.get('plant_lat'),
+        lng: s.get('plant_lng'),
+        radiusM: s.get('plant_radius_m'),
+      },
       source: t.source,
       fallback: t.fallback,
       at: t.at,

@@ -5,11 +5,17 @@
   "type": "module",
   "description": "Office dashboard backend: delivery pipeline mock + SIAMGPS GPS proxy",
   "scripts": {
-    "dev": "node --watch src/Transport-Back.js",
-    "start": "node src/Transport-Back.js"
+    "dev": "node --watch src/Transport-Back.js --db=local",
+    "start": "node src/Transport-Back.js --db=server",
+    "dev:real": "node --watch src/Transport-Back.js --db=local --auth=soi8",
+    "start:local":"node src/Transport-Back.js --db=local",
+    "db:setup-local": "node tools/db-setup-local.mjs",
+    "db:build-seed": "node tools/build-seed-sql.mjs"
   },
   "dependencies": {
     "cors": "^2.8.5",
-    "express": "^4.21.2"
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "mssql": "^11.0.3"
   }
 }
