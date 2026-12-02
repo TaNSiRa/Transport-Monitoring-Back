@@ -50,11 +50,15 @@ export function tripSummary(v) {
   const title = `✅ กลับถึงโรงงานแล้ว — สรุปเที่ยว${tag(v.demo)}`;
   const over = v.visits.filter((x) => x.minutes > v.customerThresholdMin);
   const lines = v.visits.map(
-    (x, i) => `${i + 1}. ${x.customerName} ถึง ${hhmm(x.enterAt)} ออก ${hhmm(x.exitAt)} (${duration(x.minutes)})`,
+    (x, i) =>
+      `${i + 1}. ${x.customerName} ถึง ${hhmm(x.enterAt)}` +
+      (x.exitAt == null ? ' (ไม่ได้บันทึกเวลาออก)' : ` ออก ${hhmm(x.exitAt)} (${duration(x.minutes)})`),
   );
   const overLines = [
     ...over.map((x) => `- ที่ลูกค้า ${x.customerName} ${duration(x.minutes)}`),
-    ...(v.parkings ?? []).map((p) => `- นอกรัศมีลูกค้า ${p.place || latlng(p.lat, p.lng)} ${duration(p.minutes)}`),
+    ...(v.parkings ?? []).map(
+      (p) => `- นอกรัศมีลูกค้า ${p.place || latlng(p.lat, p.lng)} ${p.minutes == null ? 'ไม่ทราบเวลาจบ' : duration(p.minutes)}`,
+    ),
   ];
   const altText =
     `${title}\n${v.plate} · ${v.driver?.name ?? '-'}\nออก ${hhmm(v.departAt)} กลับ ${hhmm(v.returnAt)} · ` +

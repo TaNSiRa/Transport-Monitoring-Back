@@ -1,8 +1,8 @@
 // Writes database/02_seed_master.sql — the starting rows of the new tables:
 //   • TRANSPORT_SETTING          every setting at its default
 //   • TRANSPORT_MASTER_DRIVER    from data/Record List Vehicle plate_Chemical 8.xlsx
-//   • TRANSPORT_MASTER_CUSTOMER  from backend/data/customers.json (434 locations,
-//                                with road distance from the plant)
+//   • TRANSPORT_MASTER_CUSTOMER  from backend/data/customers.json (one row per
+//                                SOI8 cust_no, with road distance from the plant)
 //
 //   node tools/build-seed-sql.mjs
 //
@@ -91,12 +91,12 @@ for (const d of drivers) {
 }
 lines.push('GO', '');
 
-lines.push('/* ── customers (SOI8 delivery locations + geofence + road distance from the plant) ── */');
+lines.push('/* ── customers (SOI8 cust_no + geofence + road distance from the plant) ── */');
 customers.forEach((c, i) => {
   lines.push(
     `IF NOT EXISTS (SELECT 1 FROM dbo.TRANSPORT_MASTER_CUSTOMER WHERE code = ${q(c.code)}) ` +
       `INSERT INTO dbo.TRANSPORT_MASTER_CUSTOMER (code, name, route, customers, fo_count, lat, lng, radius_m, geo_source, osm_name, distance_km, duration_min, distance_source, updated_by) VALUES ` +
-      `(${q(c.code)}, ${q(c.name)}, ${q(c.route)}, ${q(JSON.stringify(c.customers ?? []))}, ${n(c.fos ?? 0)}, ${n(c.lat)}, ${n(c.lng)}, ${n(c.radiusM ?? 300)}, ${q(c.geoSource ?? 'none')}, ${q(c.osmName)}, ${n(c.distanceKm)}, ${n(c.durationMin)}, ${q(c.distanceSource)}, N'seed');`,
+      `(${q(c.code)}, ${q(c.name)}, ${q(c.route)}, ${q(JSON.stringify([c.name]))}, ${n(c.fos ?? 0)}, ${n(c.lat)}, ${n(c.lng)}, ${n(c.radiusM ?? 300)}, ${q(c.geoSource ?? 'none')}, ${q(c.osmName)}, ${n(c.distanceKm)}, ${n(c.durationMin)}, ${q(c.distanceSource)}, N'seed');`,
   );
   if (i % 100 === 99) lines.push('GO');
 });

@@ -10,6 +10,7 @@ import { listDrivers, driverOf } from '../master/drivers.js';
 import { sendLine, validateLine } from './line.js';
 import * as msg from './messages.js';
 import { fromDb } from '../util/time.js';
+import { tripDetail } from '../tracker/engine.js';
 
 const MIN = 60_000;
 
@@ -79,20 +80,13 @@ async function sampleTrip(s) {
     park2Min: s.get('outside_park_alert2_min'),
   };
   if (t) {
-    const visits = await query('SELECT * FROM dbo.TRANSPORT_GEOFENCE_VISIT WHERE trip_id = @id ORDER BY enter_time', { id: t.id });
-    const parks = await query('SELECT * FROM dbo.TRANSPORT_PARKING WHERE trip_id = @id ORDER BY start_time', { id: t.id });
+    const { visits, parkings } = await tripDetail(t.id);
     return msg.tripSummary({
       ...base,
       plate: t.plate, driver: await dv(t.plate), departAt: fromDb(t.depart_time), returnAt: fromDb(t.return_time),
       minutes: t.duration_min, distanceKm: t.distance_km == null ? null : Number(t.distance_km), demo: t.source === 'demo',
-      visits: visits.map((x) => ({
-        customerName: x.customer_name, enterAt: fromDb(x.enter_time), exitAt: fromDb(x.exit_time),
-        minutes: x.duration_min ?? 0, delivered: !!x.delivered,
-      })),
-      parkings: parks.map((p) => ({
-        place: p.location_text, lat: Number(p.lat), lng: Number(p.lng), startAt: fromDb(p.start_time),
-        endAt: fromDb(p.end_time), minutes: p.duration_min ?? 0,
-      })),
+      visits,
+      parkings,
     });
   }
   const d = await anyDriver();

@@ -16,7 +16,14 @@
 // on). On start the tracker catches up from where it stopped (per vehicle,
 // TRANSPORT_TRACKER_STATE) using playback, so a restart loses nothing; alerts
 // for events older than alert_max_age_min are logged as "skipped", not sent.
+//
+// Only one backend records at a time (TRANSPORT_TRACKER_LEASE). Any other
+// backend on the same database stays on standby: it reads the bookmarks for
+// the pages but writes nothing and sends nothing, and takes over when the
+// holder stops renewing the lease.
 
+import os from 'node:os';
+import { config } from '../config.js';
 import * as siamgps from '../siamgps/client.js';
 import { resolve } from '../siamgps/source.js';
 import { demoPlayback, demoRealtimeList, demoVehicles, setDemoYard } from '../siamgps/demo.js';
@@ -38,6 +45,8 @@ const vehicles = new Map();
 
 export const status = {
   running: false,
+  leader: false, // holds the lease: this backend records events and sends LINE
+  leaseOwner: null,
   source: null,
   recording: false,
   lastTick: null,
@@ -279,6 +288,51 @@ async function closePark(v, at) {
   v.park = null;
 }
 
+/**
+ * A trip's customer visits and parkings, ready for messages.tripSummary.
+ * The same visit recorded twice (same customer, same entry time — e.g. two
+ * backends recording at once before the lease existed) is shown once, the
+ * finished row preferred. A parking whose end was never recorded keeps
+ * minutes = null ("ไม่ทราบเวลาจบ") instead of showing 0 นาที.
+ */
+export async function tripDetail(tripId) {
+  const rows = await query(
+    `SELECT customer_code, customer_name, enter_time, exit_time, duration_min, delivered
+     FROM dbo.TRANSPORT_GEOFENCE_VISIT WHERE trip_id = @id ORDER BY enter_time, id`,
+    { id: tripId },
+  );
+  const byKey = new Map();
+  for (const x of rows) {
+    const key = `${x.customer_code}|${fromDb(x.enter_time)}`;
+    const had = byKey.get(key);
+    if (!had || (had.exit_time == null && x.exit_time != null) || (x.duration_min ?? 0) > (had.duration_min ?? 0)) byKey.set(key, x);
+  }
+  const visits = [...byKey.values()].map((x) => ({
+    customerName: x.customer_name,
+    enterAt: fromDb(x.enter_time),
+    exitAt: fromDb(x.exit_time),
+    minutes: x.duration_min ?? null,
+    delivered: !!x.delivered,
+  }));
+  const parks = await query(
+    `SELECT location_text, lat, lng, start_time, end_time, duration_min
+     FROM dbo.TRANSPORT_PARKING WHERE trip_id = @id ORDER BY start_time, id`,
+    { id: tripId },
+  );
+  const seen = new Set();
+  const parkings = [];
+  for (const p of parks) {
+    const key = String(fromDb(p.start_time));
+    if (seen.has(key)) continue;
+    seen.add(key);
+    parkings.push({
+      place: p.location_text, lat: Number(p.lat), lng: Number(p.lng),
+      startAt: fromDb(p.start_time), endAt: fromDb(p.end_time), minutes: p.duration_min ?? null,
+    });
+  }
+  return { visits, parkings };
+}
+
 async function closeTrip(v, r, ctx, dv, fresh) {
   const { s, source, now } = ctx;
   const t = v.trip;
@@ -288,16 +342,7 @@ async function closeTrip(v, r, ctx, dv, fresh) {
     t.startMileage != null && r.mileage != null && r.mileage > t.startMileage ? (r.mileage - t.startMileage) / 1000 : null;
   const km = Math.round((byMileage ?? t.km) * 100) / 100;
 
-  const visits = await query(
-    `SELECT customer_code, customer_name, enter_time, exit_time, duration_min, delivered
-     FROM dbo.TRANSPORT_GEOFENCE_VISIT WHERE trip_id = @id ORDER BY enter_time`,
-    { id: t.id },
-  );
-  const parkings = await query(
-    `SELECT location_text, lat, lng, start_time, end_time, duration_min
-     FROM dbo.TRANSPORT_PARKING WHERE trip_id = @id ORDER BY start_time`,
-    { id: t.id },
-  );
+  const { visits, parkings } = await tripDetail(t.id);
 
   if (minutes < s.get('trip_min_minutes') && !visits.length && !parkings.length) {
     // a quick hop outside the gate, not a delivery run
@@ -318,17 +363,8 @@ async function closeTrip(v, r, ctx, dv, fresh) {
     returnAt: r.time,
     minutes,
     distanceKm: km,
-    visits: visits.map((x) => ({
-      customerName: x.customer_name,
-      enterAt: fromDb(x.enter_time),
-      exitAt: fromDb(x.exit_time),
-      minutes: x.duration_min ?? 0,
-      delivered: !!x.delivered,
-    })),
-    parkings: parkings.map((p) => ({
-      place: p.location_text, lat: Number(p.lat), lng: Number(p.lng),
-      startAt: fromDb(p.start_time), endAt: fromDb(p.end_time), minutes: p.duration_min ?? 0,
-    })),
+    visits,
+    parkings,
     customerThresholdMin: s.get('customer_dwell_alert_min'),
     park2Min: s.get('outside_park_alert2_min'),
     demo: source === 'demo',
@@ -356,7 +392,57 @@ async function saveState(v) {
   );
 }
 
+// ── lease: one recording backend per database ──────────────────────────────
+
+// The same backend restarted (node --watch, a service restart) keeps its name
+// and so gets the lease straight back; a second one on another port waits.
+const ME = `${os.hostname()}:${config.port}`;
+const LEASE_MIN_SEC = 300; // backfill after a restart can take a few minutes
+
+/** Takes or renews the lease; true when this backend holds it. */
+async function holdLease(pollSec) {
+  const ttl = Math.max(LEASE_MIN_SEC, pollSec * 3);
+  try {
+    const rows = await query(
+      `MERGE dbo.TRANSPORT_TRACKER_LEASE WITH (HOLDLOCK) AS t
+       USING (SELECT CAST(1 AS TINYINT) AS id) AS s ON t.id = s.id
+       WHEN MATCHED AND (t.owner = @me OR t.expires_at < GETDATE()) THEN
+         UPDATE SET owner = @me, expires_at = DATEADD(second, @ttl, GETDATE()), updated_at = GETDATE()
+       WHEN NOT MATCHED THEN
+         INSERT (id, owner, expires_at) VALUES (1, @me, DATEADD(second, @ttl, GETDATE()))
+       OUTPUT inserted.owner;`,
+      { me: ME, ttl },
+    );
+    if (rows.length) {
+      status.leaseOwner = ME;
+      return true;
+    }
+    const [cur] = await query('SELECT owner FROM dbo.TRANSPORT_TRACKER_LEASE WHERE id = 1');
+    status.leaseOwner = cur?.owner ?? null;
+    return false;
+  } catch (e) {
+    if (/Invalid object name.*TRANSPORT_TRACKER_LEASE/i.test(e.message)) {
+      // the database has not had 01_create_tables.sql re-run yet: record as
+      // before (one backend only!) rather than stop recording altogether
+      status.leaseOwner = 'ยังไม่มีตาราง TRANSPORT_TRACKER_LEASE — รัน 01_create_tables.sql';
+      return true;
+    }
+    status.lastError = `lease: ${e.message}`;
+    return false; // never record without the lease
+  }
+}
+
+async function releaseLease() {
+  if (!status.leader) return;
+  try {
+    await query('UPDATE dbo.TRANSPORT_TRACKER_LEASE SET expires_at = GETDATE() WHERE id = 1 AND owner = @me', { me: ME });
+  } catch {
+    // it expires by itself
+  }
+}
+
 async function loadStates() {
+  vehicles.clear();
   const rows = await query('SELECT vehicle_id, plate, last_time, state FROM dbo.TRANSPORT_TRACKER_STATE');
   for (const r of rows) {
     const v = newState(r.vehicle_id, r.plate);
@@ -409,6 +495,8 @@ async function backfill(source) {
   const ctx = await context(source);
   const list = await fetchVehicles(source);
   for (const info of list) {
+    // a long catch-up must not let the lease lapse under it
+    if (!(await holdLease(ctx.s.get('tracker_poll_sec')))) throw new Error('เสีย lease ระหว่างตามข้อมูลย้อนหลัง');
     const id = info._id;
     let v = vehicles.get(id);
     const floor = Math.max(ctx.now - MAX_BACKFILL_MS, bkkMidnight(ctx.now));
@@ -442,6 +530,23 @@ async function tick() {
     if (!status.recording) {
       status.note = 'ไม่บันทึกเหตุการณ์ — ตอนนี้เป็นข้อมูล GPS จำลอง (เปิด "บันทึกข้อมูลจำลอง" ในหน้าตั้งค่าเพื่อทดสอบ)';
       return;
+    }
+    const lead = await holdLease(s.get('tracker_poll_sec'));
+    if (!lead) {
+      // standby: follow the recording backend's bookmarks for the pages
+      status.leader = false;
+      status.note = `สำรอง — backend ${status.leaseOwner ?? 'อีกตัว'} กำลังบันทึกเหตุการณ์และส่ง LINE อยู่`;
+      await loadStates();
+      status.vehicles = vehicles.size;
+      status.lastTick = new Date().toISOString();
+      return;
+    }
+    if (!status.leader) {
+      // just took over (or first tick): carry on from the bookmarks in the
+      // database, not from whatever this process remembered while on standby
+      status.leader = true;
+      await loadStates();
+      status.backfilled = false;
     }
     status.note = null;
     if (!status.backfilled) {
@@ -498,6 +603,13 @@ export async function startTracker() {
   }
   onSettingsChange(() => void schedule());
   await schedule();
+  // hand the lease over at once when this backend is stopped
+  for (const sig of ['SIGINT', 'SIGTERM']) {
+    process.once(sig, () => {
+      clearInterval(timer);
+      void releaseLease().finally(() => process.exit(0));
+    });
+  }
   void tick();
 }
 

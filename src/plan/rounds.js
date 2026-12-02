@@ -79,7 +79,7 @@ export function assignRounds(fos, { releaseAt, visitAt, plantTrips = [], dayStar
   const key = (x) => x.visit ?? Infinity;
   const rounds = groups.flatMap((g, i) =>
     g
-      .sort((a, b) => key(a) - key(b) || a.fo.foId.localeCompare(b.fo.foId))
+      .sort((a, b) => key(a) - key(b) || (a.fo.stopId ?? a.fo.foId).localeCompare(b.fo.stopId ?? b.fo.foId))
       .map((x) => ({ fo: x.fo, round: i + 1, source: x.source, trip: trips[x.trip] ?? null })),
   );
   return { rounds, roundCount: groups.length };

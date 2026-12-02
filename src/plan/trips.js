@@ -2,15 +2,16 @@
 // back — built from the plan day's FOs, the rounds they go out on
 // (plan/rounds.js), today's geofence result, the tracker's plant trips
 // (TRANSPORT_TRIP), open parkings (TRANSPORT_PARKING) and the latest SIAMGPS
-// record. A round's stops are its FOs (one customer each), so a stop reads
-// "delivered" here exactly when the GPS page shows that customer as delivered.
+// record. A round's stops are its customers — one per FO × cust_no on the
+// FO's invoices (plan/day.js) — so a stop reads "delivered" here exactly when
+// the GPS page shows that customer as delivered.
 //
 // Within one round the system does NOT know which customer the driver goes to
 // first — the plan has no drop order. Only arriving inside a customer's radius
 // tells which one it is; until then the round is just "on the way" with the
 // customers still open.
 //
-// Each FO (stop) first gets its own state:
+// Each stop (FO × customer) first gets its own state:
 //   delivered FO (entered the customer's radius, stayed ≥ visit_min_minutes, left)
 //     returned   — the truck came back into the plant radius after delivering
 //     returning  — every FO of this round is delivered, the plant trip is still out
@@ -208,7 +209,7 @@ export function buildTrips(t, drivers = new Map(), tracker = null, settings = nu
         const status = leg.done ? 'done' : leg.state === 'arrived' || leg.state === 'missed' ? leg.state
           : leg.state === 'enroute' || leg.state === 'stopped' ? 'enroute' : 'waiting';
         return {
-          stopId: leg.fo.foId,
+          stopId: leg.fo.stopId ?? leg.fo.foId,
           tripId,
           foId: leg.fo.foId,
           plannedSeq: i + 1,
@@ -243,7 +244,7 @@ export function buildTrips(t, drivers = new Map(), tracker = null, settings = nu
         // yet · plan = not released, so only a guess (the next round)
         roundSource: sources.includes('gps') ? 'gps' : sources.includes('release') ? 'release' : 'plan',
         releasedAt: isoOf(releases.length ? Math.min(...releases) : null),
-        foIds: mine.map((l) => l.fo.foId),
+        foIds: [...new Set(mine.map((l) => l.fo.foId))],
         driverCode: plate,
         // The driver master wins; SOI8's driver_name is the fallback.
         driverName: drivers.get(key)?.fullName || mine[0].fo.driver || '-',

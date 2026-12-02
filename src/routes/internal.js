@@ -152,7 +152,7 @@ internalRouter.post('/master/customers', h(async (req, res) => {
   res.status(201).json({ customer: await createMaster(req.body ?? {}, whoOf(req)) });
 }));
 
-/** PATCH /master/customers/:code — any of { name, route, customers, radiusM, lat, lng, active } */
+/** PATCH /master/customers/:code — any of { name, route, radiusM, lat, lng, active } */
 internalRouter.patch('/master/customers/:code', h(async (req, res) => {
   const c = await updateMaster(req.params.code, req.body ?? {}, whoOf(req));
   if (!c) return res.status(404).json({ error: 'NOT_FOUND', message: 'ไม่พบลูกค้ารหัสนี้' });

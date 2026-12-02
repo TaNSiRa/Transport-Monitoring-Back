@@ -25,19 +25,16 @@ let cache = { list: [], byCode: new Map(), at: 0, source: 'none' };
 const listeners = new Set();
 const RELOAD_MS = 60_000;
 
+// The `customers` column is no longer used: each row is one customer, so it
+// only ever holds ["<name>"] (kept in step with name, never sent to the app).
+const onlyName = (name) => JSON.stringify([name]);
+
 function shape(r) {
-  let customers = [];
-  try {
-    customers = JSON.parse(r.customers ?? '[]');
-  } catch {
-    customers = [];
-  }
   const num = (v) => (v == null ? null : Number(v));
   return {
     code: r.code,
     name: r.name,
     route: r.route ?? '',
-    customers,
     fos: r.fo_count ?? 0,
     lat: num(r.lat),
     lng: num(r.lng),
@@ -113,17 +110,12 @@ function checkPosition(lat, lng) {
 
 const text = (v, max) => (v == null ? null : String(v).replace(/\s+/g, ' ').trim().slice(0, max) || null);
 
-function cleanList(v) {
-  const arr = Array.isArray(v) ? v : String(v ?? '').split(/[\n,]/);
-  return [...new Set(arr.map((s) => String(s).trim()).filter(Boolean))].slice(0, 100);
-}
-
 async function plant() {
   const s = await getSettings();
   return { lat: s.get('plant_lat'), lng: s.get('plant_lng') };
 }
 
-/** New customer: { code, name, route?, customers?, lat, lng, radiusM? }. */
+/** New customer: { code, name, route?, lat, lng, radiusM? }. */
 export async function createMaster(body, user) {
   requireDb();
   const code = text(body.code, 20);
@@ -140,13 +132,12 @@ export async function createMaster(body, user) {
     [lat, lng] = checkPosition(body.lat, body.lng);
     dist = await distanceFromPlant(await plant(), lat, lng);
   }
-  const customers = cleanList(body.customers);
   await query(
     `INSERT INTO dbo.TRANSPORT_MASTER_CUSTOMER
        (code, name, route, customers, fo_count, lat, lng, radius_m, geo_source, distance_km, duration_min, distance_source, active, updated_by)
      VALUES (@code, @name, @route, @customers, 0, @lat, @lng, @radius, @geo, @dkm, @dmin, @dsrc, @active, @u)`,
     {
-      code, name, route: text(body.route, 100), customers: JSON.stringify(customers.length ? customers : [name]),
+      code, name, route: text(body.route, 100), customers: onlyName(name),
       lat, lng, radius, geo: lat == null ? 'none' : 'manual',
       dkm: dist.distanceKm, dmin: dist.durationMin, dsrc: dist.distanceSource,
       active: body.active == null ? true : !!body.active, u: user ?? null,
@@ -156,7 +147,7 @@ export async function createMaster(body, user) {
   return getMaster(code);
 }
 
-/** Edits: any of name, route, customers, radiusM, lat+lng, active. */
+/** Edits: any of name, route, radiusM, lat+lng, active. */
 export async function updateMaster(code, body = {}, user) {
   requireDb();
   const c = getMaster(code);
@@ -166,16 +157,13 @@ export async function updateMaster(code, body = {}, user) {
   if (body.name != null) {
     const name = text(body.name, 300);
     if (!name) throw new RangeError('ต้องใส่ชื่อลูกค้า');
-    sets.push('name = @name');
+    sets.push('name = @name', 'customers = @customers');
     p.name = name;
+    p.customers = onlyName(name);
   }
   if (body.route != null) {
     sets.push('route = @route');
     p.route = text(body.route, 100);
-  }
-  if (body.customers != null) {
-    sets.push('customers = @customers');
-    p.customers = JSON.stringify(cleanList(body.customers));
   }
   if (body.radiusM != null) {
     sets.push('radius_m = @radius');

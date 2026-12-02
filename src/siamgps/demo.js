@@ -53,9 +53,9 @@ onSettingsChange((s) => setDemoYard(s.get('plant_lat'), s.get('plant_lng')));
  */
 const ROADSIDE_STOP = { 'ผท-3236': 18, '71-1363': 34, 'ยข-1520': 22 };
 
-/** Trucks that stay at a customer for good, mid-delivery. */
+/** Trucks that stay at their first customer for good, mid-delivery (the FO's other customers stay pending). */
 const PARKED_AT_CUSTOMER = {
-  '72-6364': { minutesAgo: 35, status: 'PARK' }, // delivered, still unloading 19 invoices
+  '72-6364': { minutesAgo: 35, status: 'PARK' }, // at its first customer 35 min, still unloading
   'บต-8316': { minutesAgo: 4, status: 'IDLE' }, // just pulled in, not 10 minutes yet
 };
 
@@ -104,7 +104,7 @@ function locationOf(fo) {
     return { code: fo.locationCode, name: m.name, lat: m.lat, lng: m.lng, radiusM: m.radiusM ?? 300, area: m.route };
   }
   // No master entry yet: the area centre, spread a little per location (as
-  // tools/build-master.mjs does) so two customers in one estate never share
+  // tools/build-customer-master.mjs does) so two customers in one estate never share
   // a point — the geofence could not tell them apart.
   const [aLat, aLng] = AREAS[fo.route] ?? YARD;
   const h = hash(fo.locationCode);
@@ -189,7 +189,11 @@ function buildFleet(now) {
           v.segs.push({ k: 'drive', from: t0, to: t0 + d, a: pos, b: at, fo });
           t0 += d;
         }
-        const dwell = (25 + (hash(fo.foId) % 30)) * MIN; // unloading 25–54 min
+        // Unloading: 25–54 min at an FO's first customer, 10–24 min at each
+        // further customer of the same FO (a few invoices, same estate).
+        const sameFo = k > 0 && rounds[k - 1].fo.foId === fo.foId;
+        const h = hash(fo.stopId ?? fo.foId);
+        const dwell = (sameFo ? 10 + (h % 15) : 25 + (h % 30)) * MIN;
         v.segs.push({ k: 'stop', from: t0, to: t0 + dwell, at, fo });
         t0 += dwell;
         pos = at;

@@ -477,7 +477,7 @@ const timeline = {
         return {
           time: hhmm(x.startAt),
           title: 'จอดนอกรัศมีลูกค้า',
-          sub: `${x.place || latlng(x.lat, x.lng)} · ${duration(x.minutes)}`,
+          sub: `${x.place || latlng(x.lat, x.lng)} · ${x.minutes == null ? 'ไม่ทราบเวลาจบ' : duration(x.minutes)}`,
           subColor: red ? C.red : C.amber,
           color: red ? C.red : C.amber,
         };
@@ -486,7 +486,10 @@ const timeline = {
       return {
         time: hhmm(x.enterAt),
         title: x.customerName,
-        sub: `ถึง ${hhmm(x.enterAt)} ออก ${hhmm(x.exitAt)} · ${duration(x.minutes)}${late ? ' (เกินเวลา)' : ''}`,
+        sub:
+          x.exitAt == null
+            ? `ถึง ${hhmm(x.enterAt)} · ไม่ได้บันทึกเวลาออก`
+            : `ถึง ${hhmm(x.enterAt)} ออก ${hhmm(x.exitAt)} · ${duration(x.minutes)}${late ? ' (เกินเวลา)' : ''}`,
         subColor: late ? C.orange : C.muted,
         color: late ? C.orange : C.green,
       };

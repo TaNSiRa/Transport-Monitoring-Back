@@ -2,7 +2,13 @@
 // (mot_name <> 'customer'), snapshotted read-only into backend/data/
 // soi8_day.json. "Today" in the mockup is that day replayed on today's clock.
 //
-// Every FO goes to exactly one delivery location (true in a year of data).
+// Where a truck stops is the CUSTOMER (cust_no / cust_name on each invoice),
+// not SOI8's delivery_location: one FO often carries invoices of several
+// customers in one estate and the truck drops at each. So the plan is read
+// as STOPS — one per FO × customer — and everything downstream (rounds,
+// trips, geofence, demo GPS) works on stops. A stop keeps the FO's fields
+// (foId, plate, releaseAt, …); locationCode/locationName are the customer's.
+//
 // A truck with two FOs either takes both on one run or comes back for a
 // second round — plan/rounds.js tells which from the release times (releaseAt
 // = fo_complete_time) and the plant trips.
@@ -43,13 +49,34 @@ export function releaseMs(fo, now = Date.now(), { future = false } = {}) {
   return future || at <= now ? at : null;
 }
 
-/** FOs grouped by truck plate, in FO id order (plan/rounds.js gives the running order). */
+/**
+ * One FO → one stop per customer on its invoices:
+ * { ...fo, stopId: 'foId:custCode', locationCode: custCode, locationName: custName, docs: that customer's }
+ */
+export function stopsOf(fo) {
+  const byCust = new Map();
+  for (const d of fo.docs ?? []) {
+    const code = d.customerCode || fo.locationCode;
+    if (!byCust.has(code)) byCust.set(code, { name: d.customer || fo.locationName, docs: [] });
+    byCust.get(code).docs.push(d);
+  }
+  if (!byCust.size) byCust.set(fo.locationCode, { name: fo.locationName, docs: [] });
+  return [...byCust].map(([code, c]) => ({
+    ...fo,
+    stopId: `${fo.foId}:${code}`,
+    locationCode: code,
+    locationName: c.name,
+    docs: c.docs,
+  }));
+}
+
+/** Stops grouped by truck plate, in FO id then customer order (plan/rounds.js gives the running order). */
 export function trucksInPlan() {
   const byPlate = new Map();
   for (const fo of loadDay().fos) {
     if (!byPlate.has(fo.plate)) byPlate.set(fo.plate, []);
-    byPlate.get(fo.plate).push(fo);
+    byPlate.get(fo.plate).push(...stopsOf(fo));
   }
-  for (const list of byPlate.values()) list.sort((a, b) => a.foId.localeCompare(b.foId));
+  for (const list of byPlate.values()) list.sort((a, b) => a.stopId.localeCompare(b.stopId));
   return byPlate;
 }

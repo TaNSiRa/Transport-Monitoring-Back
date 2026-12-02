@@ -2,12 +2,14 @@
 //   database/local/00_local_test_db.sql   ScadaReport + stand-in SOI8 login table
 //   database/01_create_tables.sql         the TRANSPORT_* tables
 //   database/02_seed_master.sql           settings, drivers, customers
+//   database/03_customers_one_to_one.sql  one customer name per location
+//   database/04_customers_by_cust_no.sql  one row per customer (cust_no)
 // then turns on "record demo GPS data" so the alerts can be tried locally.
 //
 //   npm run db:setup-local
 //
 // Refuses to touch anything but 127.0.0.1 / localhost. On the server, run
-// 01 and 02 by hand in SSMS instead.
+// 01 to 04 by hand in SSMS instead.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -49,6 +51,8 @@ await master.close();
 const pool = await new sql.ConnectionPool({ ...base, database: config.db.database }).connect();
 await runFile(pool, path.join(DB, '01_create_tables.sql'));
 await runFile(pool, path.join(DB, '02_seed_master.sql'));
+await runFile(pool, path.join(DB, '03_customers_one_to_one.sql'));
+await runFile(pool, path.join(DB, '04_customers_by_cust_no.sql'));
 await pool.request().batch(
   "UPDATE dbo.TRANSPORT_SETTING SET setting_value = N'1', updated_by = N'local setup' WHERE setting_key = N'record_demo_data' AND updated_by = N'seed';",
 );

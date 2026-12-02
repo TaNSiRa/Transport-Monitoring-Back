@@ -194,3 +194,19 @@ BEGIN
   );
 END
 GO
+
+/* ── Tracker lease: only one backend at a time records events ──────────────
+   A second backend on the same database (another port, another machine)
+   waits on standby instead of writing every trip, visit and LINE alert
+   again. The holder renews expires_at on every tick; if it stops, another
+   backend takes over once it expires.                                      */
+IF OBJECT_ID(N'dbo.TRANSPORT_TRACKER_LEASE', N'U') IS NULL
+BEGIN
+  CREATE TABLE dbo.TRANSPORT_TRACKER_LEASE (
+    id          TINYINT        NOT NULL PRIMARY KEY,
+    owner       NVARCHAR(200)  NOT NULL,
+    expires_at  DATETIME2(0)   NOT NULL,
+    updated_at  DATETIME2(0)   NOT NULL CONSTRAINT DF_TRANSPORT_TRACKER_LEASE_updated DEFAULT (GETDATE())
+  );
+END
+GO
