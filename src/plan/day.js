@@ -17,6 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bkkMidnight } from '../util/time.js';
+import { s, truckPlate, transfers } from '../soi8/rows.js';
 
 const FILE = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -68,6 +69,77 @@ export function stopsOf(fo) {
     locationName: c.name,
     docs: c.docs,
   }));
+}
+
+/**
+ * A plan day in the same shape as soi8_day.json, built from SOI8's live rows
+ * (POST /P01_dashboard_page/fetchData) of [day].
+ *
+ * Every DO goes on the truck that REALLY carries it: SOI8 has already applied
+ * the hand edits (a DO handed to another truck — "ฝากงานไปรถอีกคัน" — has the
+ * new truck's fo_id and driver_plate; soi8/rows.js). A handed-over DO keeps
+ * where it came from in docs[].movedFrom, so the trips page and the GPS card
+ * can say "รับฝากจาก …" — and the geofence expects that customer from the
+ * truck that took it, not from the one SAP planned.
+ *
+ * Only truck jobs (pickup_type TRUCK with a real plate); customer pick-ups,
+ * รอจัดรถ and ไม่มี FO have no truck to follow. P01 has no release time
+ * (fo_complete_time), so releaseAt is null and `released` says whether the
+ * gate released the FO.
+ */
+export function planFromSoi8(rows, day) {
+  const moved = new Map(transfers(rows).map((t) => [`${t.deliveryNo}@${t.toFoId}`, t]));
+  const fos = new Map();
+  for (const r of rows) {
+    const plate = truckPlate(r);
+    if (!plate) continue;
+    const foId = s(r.fo_id);
+    if (!fos.has(foId)) {
+      fos.set(foId, {
+        foId,
+        plate,
+        driver: s(r.driver_name),
+        releaseAt: null,
+        released: false,
+        mot: s(r.mot_name),
+        carrier: s(r.carrier_name),
+        route: s(r.route_name),
+        locationCode: s(r.delivery_location_code),
+        locationName: s(r.delivery_location_name),
+        customers: [],
+        docs: [],
+        byDo: new Map(),
+      });
+    }
+    const fo = fos.get(foId);
+    if (s(r.fo_status).toUpperCase() === 'COMPLETED') fo.released = true;
+    const doNo = s(r.delivery_no);
+    if (!fo.byDo.has(doNo)) {
+      const t = moved.get(`${doNo}@${foId}`);
+      const doc = {
+        invoiceNo: s(r.invoice_no) && s(r.invoice_no) !== doNo ? s(r.invoice_no) : '',
+        deliveryNo: doNo,
+        customerCode: s(r.cust_no),
+        customer: s(r.cust_name),
+        qty: 0,
+        lines: 0,
+        movedFrom: t
+          ? { foId: t.fromFoId, plate: t.fromPlate, status: t.status, by: t.by, at: t.at, reason: t.reason, remark: t.remark }
+          : null,
+      };
+      fo.byDo.set(doNo, doc);
+      fo.docs.push(doc);
+      if (doc.customer && !fo.customers.includes(doc.customer)) fo.customers.push(doc.customer);
+    }
+    const doc = fo.byDo.get(doNo);
+    doc.lines += 1;
+    doc.qty += Number.parseFloat(s(r.material_qty)) || 0;
+  }
+  return {
+    day,
+    source: 'SOI8 /P01_dashboard_page/fetchData (live, after hand edits) · docs[].movedFrom = handed over from another truck',
+    fos: [...fos.values()].map(({ byDo, ...fo }) => fo).sort((a, b) => a.foId.localeCompare(b.foId)),
+  };
 }
 
 /** Stops grouped by truck plate, in FO id then customer order (plan/rounds.js gives the running order). */

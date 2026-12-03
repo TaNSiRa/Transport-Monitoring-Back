@@ -9,6 +9,8 @@ import { config } from '../config.js';
 import { fetchDeliveries } from '../soi8/client.js';
 import { overviewSteps } from '../soi8/overview.js';
 import { truckReturns } from '../soi8/trucks.js';
+import { transfers } from '../soi8/rows.js';
+import { planFromSoi8 } from '../plan/day.js';
 import { demoToday } from '../geofence/today.js';
 import { buildTrips } from '../plan/trips.js';
 import { demoRealtimeList } from '../siamgps/demo.js';
@@ -88,9 +90,10 @@ internalRouter.get('/dashboard', async (req, res) => {
   if (!isDate(date)) return res.status(400).json({ error: 'BAD_DATE', message: 'date ต้องเป็น YYYY-MM-DD' });
   try {
     const rows = await soi8Rows(date);
-    const trucks = await truckReturns(rows, date);
+    const moves = transfers(rows);
+    const trucks = await truckReturns(rows, date, moves);
     const steps = overviewSteps(rows, trucks);
-    res.json({ date, generatedAt: new Date().toISOString(), source: 'soi8', steps, trucks });
+    res.json({ date, generatedAt: new Date().toISOString(), source: 'soi8', steps, trucks, transfers: moves });
   } catch (e) {
     res.status(502).json({ error: 'SOI8', message: e.message });
   }
@@ -105,8 +108,27 @@ internalRouter.get('/deliveries', async (req, res) => {
   if (!isDate(date)) return res.status(400).json({ error: 'BAD_DATE', message: 'date ต้องเป็น YYYY-MM-DD' });
   try {
     const rows = await soi8Rows(date);
-    const trucks = await truckReturns(rows, date);
-    res.json({ date, generatedAt: new Date().toISOString(), source: 'soi8', rows, trucks });
+    const moves = transfers(rows);
+    const trucks = await truckReturns(rows, date, moves);
+    res.json({ date, generatedAt: new Date().toISOString(), source: 'soi8', rows, trucks, transfers: moves });
+  } catch (e) {
+    res.status(502).json({ error: 'SOI8', message: e.message });
+  }
+});
+
+/**
+ * One day's delivery plan straight from SOI8 — truck → FO → customers → DOs,
+ * on the truck that REALLY carries each DO (after any hand-over to another
+ * truck), with docs[].movedFrom saying where a handed-over DO came from.
+ * Same shape as backend/data/soi8_day.json, which the trips page and the GPS
+ * mockup still replay; this is what they switch to once GPS is live.
+ */
+internalRouter.get('/plan', async (req, res) => {
+  const date = String(req.query.date ?? todayISO());
+  if (!isDate(date)) return res.status(400).json({ error: 'BAD_DATE', message: 'date ต้องเป็น YYYY-MM-DD' });
+  try {
+    const rows = await soi8Rows(date);
+    res.json({ generatedAt: new Date().toISOString(), ...planFromSoi8(rows, date), transfers: transfers(rows) });
   } catch (e) {
     res.status(502).json({ error: 'SOI8', message: e.message });
   }

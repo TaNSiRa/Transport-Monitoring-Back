@@ -2,25 +2,32 @@
 // a truck sent out that day is finished only once it is BACK at the plant
 // (ไทยปาร์คเกอร์ไรซิ่ง บางปู). 8 trucks out, 8 back = 100 %.
 //
-// Trucks sent out = distinct driver_plate of that day's truck FOs in SOI8
-// (carrier ≠ CUSTOMER). Back = the tracker has a returned trip for that plate
-// that day and no trip still out (a second round counts as out again).
+// Trucks sent out = distinct driver_plate of that day's TRUCK rows in SOI8
+// (pickup_type TRUCK, a real plate — not รอจัดรถ / ไม่มี FO / Customer). Back
+// = the tracker has a returned trip for that plate that day and no trip still
+// out (a second round counts as out again).
+//
+// A DO handed to another truck by hand ("ฝากงานไปรถอีกคัน", SOI8 override)
+// already carries the new truck's plate, so it counts for the truck that
+// really drives it. Each truck also lists what it took over (transfersIn)
+// and what it handed on (transfersOut) — see soi8/rows.js transfers().
 
 import { query } from '../db/pool.js';
 import { driverMap } from '../master/drivers.js';
 import { plateKey } from '../util/plate.js';
 import { fromDb } from '../util/time.js';
+import { s, truckPlate, transfers as transfersOf } from './rows.js';
 
-const s = (v) => (v == null ? '' : String(v)).trim();
-const isCustomer = (r) => s(r.carrier_name).toUpperCase() === 'CUSTOMER';
-
-/** [{ plate, plateKey, driverName, state: returned|out|waiting, departAt, returnAt, fos }] */
-export async function truckReturns(rows, date) {
+/**
+ * [{ plate, plateKey, driverName, state: returned|out|waiting|unknown,
+ *    departAt, returnAt, fos, transfersIn, transfersOut }]
+ * [moves] = transfers(rows), when the caller has it already.
+ */
+export async function truckReturns(rows, date, moves = transfersOf(rows)) {
   const plates = new Map(); // key -> { plate, fos:Set }
   for (const r of rows) {
-    if (isCustomer(r)) continue;
-    const plate = s(r.driver_plate);
-    if (!plate || plate.toUpperCase() === 'CUSTOMER') continue;
+    const plate = truckPlate(r);
+    if (!plate) continue;
     const key = plateKey(plate);
     if (!plates.has(key)) plates.set(key, { plate, fos: new Set() });
     if (s(r.fo_id)) plates.get(key).fos.add(s(r.fo_id));
@@ -51,6 +58,8 @@ export async function truckReturns(rows, date) {
       departAt: (out ?? back) ? new Date(fromDb((out ?? back).depart_time)).toISOString() : null,
       returnAt: !out && back ? new Date(fromDb(back.return_time)).toISOString() : null,
       fos: [...p.fos],
+      transfersIn: moves.filter((m) => m.toPlate && plateKey(m.toPlate) === key),
+      transfersOut: moves.filter((m) => m.fromPlate && plateKey(m.fromPlate) === key),
     };
   });
 }

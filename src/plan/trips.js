@@ -204,6 +204,8 @@ export function buildTrips(t, drivers = new Map(), tracker = null, settings = nu
         const docs = leg.fo.docs.map((d) => ({
           doNo: d.invoiceNo || d.deliveryNo,
           qty: Math.round(d.qty),
+          // handed over from another truck (SOI8 hand edit) — plan/day.js planFromSoi8
+          movedFrom: d.movedFrom ?? null,
         }));
         // done · arrived · missed · enroute (the round is out) · waiting
         const status = leg.done ? 'done' : leg.state === 'arrived' || leg.state === 'missed' ? leg.state

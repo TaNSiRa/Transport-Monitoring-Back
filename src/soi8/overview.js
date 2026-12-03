@@ -9,16 +9,23 @@
 //   STEP 1   Picking          unique delivery_no, all finished
 //   STEP 2   Create invoice   per DO: has a real invoice_no (!= delivery_no) = finished
 //   STEP 3   Final inspection per DO: invoice_status = COMPLETED = finished
-//   STEP 4-1 Customer pick-up per fo_id where carrier_name = CUSTOMER: fo_status = COMPLETED
-//   STEP 4-2 Truck delivery   per fo_id otherwise:                     fo_status = COMPLETED
-// Customer pick-ups have no FO; SOI8 back puts fo_id = delivery_no for those.
+//   STEP 4-1 Customer pick-up per fo_id with pickup_type CUSTOMER:  fo_status = COMPLETED
+//   STEP 4-2 Truck delivery   per fo_id with pickup_type TRUCK:     fo_status = COMPLETED
+// FOs that are all UNPLANNED (รอจัดรถ) or all NO_FO (ไม่มี FO) are in neither —
+// SOI8's 3D page drops them the same way (they are rows 3 and 4 of its step 4).
+// fo_id / pickup_type already follow a DO moved to another truck by hand
+// (soi8/rows.js). Customer pick-ups have no FO; SOI8 puts fo_id = delivery_no.
+
+import { pickupType } from './rows.js';
 
 const COMPLETED = 'COMPLETED';
 
 const s = (v) => (v == null ? '' : String(v)).trim();
 const isStatus = (v, status) => s(v).toUpperCase() === status;
 const hasInvoice = (r) => s(r.invoice_no) !== '' && s(r.invoice_no) !== s(r.delivery_no);
-const isCustomer = (r) => s(r.carrier_name).toUpperCase() === 'CUSTOMER';
+const isCustomer = (r) => pickupType(r) === 'CUSTOMER';
+const isUnplanned = (r) => pickupType(r) === 'UNPLANNED';
+const isNoFo = (r) => pickupType(r) === 'NO_FO';
 
 function groupBy(rows, keyOf) {
   const map = new Map(); // insertion order = SAP order, like the Dart Map
@@ -58,6 +65,7 @@ function buildItems(rows) {
   for (const [foId, group] of groupBy(rows, (r) => s(r.fo_id) || s(r.delivery_no))) {
     const first = group[0];
     const cust = group.some(isCustomer);
+    if (!cust && (group.every(isUnplanned) || group.every(isNoFo))) continue;
     const plateRow =
       group.find((r) => s(r.driver_plate) && s(r.driver_plate).toUpperCase() !== 'CUSTOMER') ??
       first;
