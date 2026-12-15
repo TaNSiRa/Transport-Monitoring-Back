@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Office dashboard backend: delivery pipeline mock + SIAMGPS GPS proxy",
+  "description": "Office dashboard backend: SOI8 delivery pipeline + SIAMGPS GPS tracker",
   "scripts": {
     "dev": "node --watch src/Transport-Back.js --db=local",
     "start": "node src/Transport-Back.js --db=server",

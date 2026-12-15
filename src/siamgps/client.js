@@ -1,7 +1,8 @@
-// SIAMGPS Public API client (Revision 1.2.2, 17 April 2026 — "เพิ่มน้ำมัน").
+// SIAMGPS Public API client (Revision 1.2.3, 27 April 2026 — adds
+// vehicleMarkerType and vehicleGroups to the vehicle info).
 //
-// The doc lives at data/API   SIAMGPS Public API  ใหม่ล่าสุด เพิ่มน้ำมัน.pdf.
-// It replaces the Protrack365 connector as the source for the GPS page.
+// The doc lives at data/SIAMGPS-PublicAPI-siriprakan_token 15Dec2569.pdf; its
+// token is in backend/.env (SIAMGPS_TOKEN) and nowhere else.
 //
 // Why this runs on the server and not in the Flutter page:
 //   * the Bearer token grants read access to the whole fleet — it must not be
@@ -9,9 +10,7 @@
 //   * one cached upstream call serves every open tab.
 //
 // Responses are passed through in SIAMGPS's own shape (vehicleInfo, location
-// GeoJSON [lng, lat], vehicleStatus, fuel, battery, input[] …). The page's
-// models parse exactly what the doc describes, so the mockup and the real feed
-// are the same code path.
+// GeoJSON [lng, lat], vehicleStatus, fuel, battery, input[] …).
 
 import { config } from '../config.js';
 
@@ -28,8 +27,7 @@ export class SiamGpsError extends Error {
   constructor(status, message) {
     super(message);
     this.status = status;
-    // No token / bad token / not allowed — a setup problem rather than an
-    // outage, which is the case the simulator fallback exists for.
+    // No token / bad token / not allowed — a setup problem, not an outage.
     this.needsSetup = status === null || status === 401 || status === 403;
   }
 }
@@ -40,7 +38,30 @@ const MESSAGES = {
   403: 'token นี้ไม่มีสิทธิ์เรียกข้อมูลนี้ (403)',
 };
 
+/** The last answer from SIAMGPS, for /internal/gps/status and the Settings page. */
+export const lastUpstream = { ok: null, status: null, message: null, at: null };
+
+function note(error) {
+  Object.assign(lastUpstream, {
+    ok: !error,
+    status: error?.status ?? null,
+    message: error?.message ?? null,
+    at: new Date().toISOString(),
+  });
+}
+
 async function get(path, query) {
+  try {
+    const body = await request(path, query);
+    note(null);
+    return body;
+  } catch (e) {
+    note(e);
+    throw e;
+  }
+}
+
+async function request(path, query) {
   if (!SIAMGPS.token) {
     throw new SiamGpsError(null, 'ยังไม่ได้ตั้ง SIAMGPS_TOKEN ใน backend/.env');
   }
@@ -75,7 +96,7 @@ async function get(path, query) {
 /** GET /vehicles — every vehicle in the organisation. */
 export const vehicles = () => get('/vehicles');
 
-/** GET /realtime/list — the latest record for every vehicle (since 1.2.0). */
+/** GET /realtime/list — the latest record for every vehicle (since 1.2.1). */
 export const realtimeList = () => get('/realtime/list');
 
 /** GET /realtime/listByVehicleId/{id} — the latest record for one vehicle. */

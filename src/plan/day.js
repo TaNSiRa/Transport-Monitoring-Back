@@ -1,53 +1,35 @@
-// The delivery plan the mockup runs: one real day of SOI8_DEL_FNISP_DATA
-// (mot_name <> 'customer'), snapshotted read-only into backend/data/
-// soi8_day.json. "Today" in the mockup is that day replayed on today's clock.
+// Today's delivery plan, straight from SOI8 (POST /P01_dashboard_page/fetchData,
+// after the hand edits): truck → FO → customers → DOs.
 //
 // Where a truck stops is the CUSTOMER (cust_no / cust_name on each invoice),
 // not SOI8's delivery_location: one FO often carries invoices of several
 // customers in one estate and the truck drops at each. So the plan is read
 // as STOPS — one per FO × customer — and everything downstream (rounds,
-// trips, geofence, demo GPS) works on stops. A stop keeps the FO's fields
-// (foId, plate, releaseAt, …); locationCode/locationName are the customer's.
+// trips, geofence) works on stops. A stop keeps the FO's fields (foId, plate,
+// released, …); locationCode/locationName are the customer's.
 //
 // A truck with two FOs either takes both on one run or comes back for a
-// second round — plan/rounds.js tells which from the release times (releaseAt
-// = fo_complete_time) and the plant trips.
+// second round — plan/rounds.js tells which from the plant trips.
 
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { bkkMidnight } from '../util/time.js';
+import { cachedDeliveries } from '../soi8/client.js';
+import { bkkDate } from '../util/time.js';
 import { s, truckPlate, transfers } from '../soi8/rows.js';
 
-const FILE = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '../../data/soi8_day.json',
-);
-
-let cache = null;
-
-/** { day, source, fos: [{ foId, plate, driver, releaseAt, mot, carrier, route, locationCode, locationName, customers, docs }] } */
-export function loadDay() {
-  if (cache) return cache;
-  try {
-    cache = JSON.parse(fs.readFileSync(FILE, 'utf8'));
-  } catch {
-    cache = { day: null, fos: [] };
-  }
-  return cache;
+/** Today's plan (Bangkok date of [now]); SOI8's rows are shared and cached. */
+export async function planToday(now = Date.now()) {
+  const day = bkkDate(now);
+  // the trips/GPS pages poll often; SOI8 (→ SAP) at most once a minute, and
+  // the last good plan while SOI8 is failing
+  return planFromSoi8(await cachedDeliveries(day, { maxAgeMs: 60_000, staleOnError: true }), day);
 }
 
 /**
- * When [fo] was released at the gate (SOI8 fo_complete_time), replayed on the
- * day of [now] like everything else in the mockup: epoch ms, or null when it
- * has no release time. [future] keeps releases later than [now] (the demo
- * plans the whole day ahead); otherwise they have not happened yet → null.
+ * When [fo] was released at the gate, epoch ms — or null: P01 has no release
+ * time (fo_complete_time), only whether it was released (fo.released).
  */
-export function releaseMs(fo, now = Date.now(), { future = false } = {}) {
-  const { day } = loadDay();
-  if (!fo.releaseAt || !day) return null;
-  const at = Date.parse(fo.releaseAt) + (bkkMidnight(now) - Date.parse(`${day}T00:00:00+07:00`));
-  return future || at <= now ? at : null;
+export function releaseMs(fo) {
+  const at = fo.releaseAt ? Date.parse(fo.releaseAt) : NaN;
+  return Number.isNaN(at) ? null : at;
 }
 
 /**
@@ -72,8 +54,9 @@ export function stopsOf(fo) {
 }
 
 /**
- * A plan day in the same shape as soi8_day.json, built from SOI8's live rows
- * (POST /P01_dashboard_page/fetchData) of [day].
+ * A plan day built from SOI8's live rows (POST /P01_dashboard_page/fetchData)
+ * of [day]: { day, source, fos: [{ foId, plate, driver, releaseAt, released,
+ * mot, carrier, route, locationCode, locationName, customers, docs }] }.
  *
  * Every DO goes on the truck that REALLY carries it: SOI8 has already applied
  * the hand edits (a DO handed to another truck — "ฝากงานไปรถอีกคัน" — has the
@@ -142,10 +125,10 @@ export function planFromSoi8(rows, day) {
   };
 }
 
-/** Stops grouped by truck plate, in FO id then customer order (plan/rounds.js gives the running order). */
-export function trucksInPlan() {
+/** [plan]'s stops grouped by truck plate, in FO id then customer order (plan/rounds.js gives the running order). */
+export function trucksInPlan(plan) {
   const byPlate = new Map();
-  for (const fo of loadDay().fos) {
+  for (const fo of plan.fos) {
     if (!byPlate.has(fo.plate)) byPlate.set(fo.plate, []);
     byPlate.get(fo.plate).push(...stopsOf(fo));
   }

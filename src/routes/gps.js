@@ -1,20 +1,19 @@
-// GPS tracking, proxied from the SIAMGPS Public API (Rev 1.2.2).
+// GPS tracking, proxied from the SIAMGPS Public API (Rev 1.2.3).
 //
 // Mounted under /internal because it belongs to the office dashboard. The
 // browser never sees the SIAMGPS token — it only ever talks to this router.
+// Only our trucks are passed on (siamgps/fleet.js): the SIAMGPS organisation
+// also holds other sites' vehicles.
 //
 // Every response is SIAMGPS's own envelope ({ status, totalRecord, data, … })
-// plus three fields of ours:
-//   source    "live" | "demo"  — the page shows a badge for demo data
-//   fallback  why we fell back to the mockup, or null
+// plus fields of ours:
+//   source    always "live"
 //   at        when this answer was produced
 
 import { Router } from 'express';
-import { config } from '../config.js';
 import * as siamgps from '../siamgps/client.js';
-import { SIAMGPS, SiamGpsError, PLAYBACK_MAX_MS } from '../siamgps/client.js';
-import { demoVehicles, demoRealtimeList, demoPlayback } from '../siamgps/demo.js';
-import { MODE, lastUpstream, resolve } from '../siamgps/source.js';
+import { SIAMGPS, SiamGpsError, PLAYBACK_MAX_MS, lastUpstream } from '../siamgps/client.js';
+import { realtimeOurs, vehiclesOurs } from '../siamgps/fleet.js';
 import { today } from '../geofence/today.js';
 import { driverMap } from '../master/drivers.js';
 import { liveState } from '../tracker/engine.js';
@@ -22,10 +21,6 @@ import { getSettings } from '../settings/store.js';
 import { plateKey } from '../util/plate.js';
 
 export const gpsRouter = Router();
-
-// Every open dashboard polls; one upstream call per window serves all of them.
-const REALTIME_CACHE_MS = config.siamgps.realtimeCacheMs;
-let realtimeCache = null; // { at, payload }
 
 function fail(res, e) {
   if (e instanceof SiamGpsError) {
@@ -59,17 +54,12 @@ async function enrich(payload) {
   };
 }
 
-const envelope = ({ source, data, fallback }) => ({
-  source,
-  fallback,
-  at: new Date().toISOString(),
-  ...data,
-});
+const envelope = (data) => ({ source: 'live', fallback: null, at: new Date().toISOString(), ...data });
 
 /** GET /vehicles — the organisation's vehicle list. */
 gpsRouter.get('/vehicles', async (_req, res) => {
   try {
-    res.json(envelope(await resolve(() => siamgps.vehicles(), () => demoVehicles())));
+    res.json(envelope(await vehiclesOurs()));
   } catch (e) {
     fail(res, e);
   }
@@ -77,15 +67,9 @@ gpsRouter.get('/vehicles', async (_req, res) => {
 
 /** GET /realtime/list — latest record of every vehicle. This is what the map polls. */
 gpsRouter.get('/realtime', async (_req, res) => {
-  if (realtimeCache && Date.now() - realtimeCache.at < REALTIME_CACHE_MS) {
-    return res.json({ ...(await enrich(realtimeCache.payload)), cached: true });
-  }
   try {
-    const payload = envelope(
-      await resolve(() => siamgps.realtimeList(), () => demoRealtimeList()),
-    );
-    realtimeCache = { at: Date.now(), payload };
-    res.json({ ...(await enrich(payload)), cached: false });
+    const { at, ...payload } = await realtimeOurs();
+    res.json(await enrich({ ...envelope(payload), at }));
   } catch (e) {
     fail(res, e);
   }
@@ -114,14 +98,7 @@ gpsRouter.get('/playback', async (req, res) => {
   const startDate = new Date(start).toISOString();
   const endDate = new Date(end).toISOString();
   try {
-    res.json(
-      envelope(
-        await resolve(
-          () => siamgps.playback(vehicleId, startDate, endDate),
-          () => demoPlayback(vehicleId, start, end),
-        ),
-      ),
-    );
+    res.json(envelope(await siamgps.playback(vehicleId, startDate, endDate)));
   } catch (e) {
     fail(res, e);
   }
@@ -152,7 +129,11 @@ gpsRouter.get('/customers', async (_req, res) => {
       at: t.at,
       since: t.since,
       dwellMinutes: t.dwellMinutes,
-      customersSource: 'master',
+      customersSource: 'real',
+      planDay: t.plan.day,
+      planError: t.planError,
+      // today's stops with no pin in the customer master — not geofenced
+      unpinned: t.unpinned,
       summary: {
         total: t.customers.length,
         delivered: count('delivered'),
@@ -169,8 +150,8 @@ gpsRouter.get('/customers', async (_req, res) => {
 /** Where the data is coming from — for debugging the badge on the page. */
 gpsRouter.get('/status', (_req, res) => {
   res.json({
-    provider: 'SIAMGPS Public API rev 1.2.2',
-    mode: MODE,
+    provider: 'SIAMGPS Public API rev 1.2.3',
+    mode: 'live',
     base: SIAMGPS.base,
     hasToken: SIAMGPS.token.length > 0,
     upstream: lastUpstream,

@@ -52,14 +52,6 @@ function num(key) {
   return value;
 }
 
-function oneOf(key, choices) {
-  const value = str(key);
-  if (value !== '' && !choices.includes(value)) {
-    problems.push(`${key}=${value} ต้องเป็น ${choices.join(' | ')}`);
-  }
-  return value;
-}
-
 // Which SQL Server: `npm run dev` passes --db=local (127.0.0.1, for testing),
 // `npm start` passes --db=server (172.23.10.39, production). DB_TARGET in the
 // environment works too. Only the chosen target's keys are required.
@@ -108,9 +100,8 @@ export const config = {
   },
   siamgps: {
     base: str('SIAMGPS_BASE'),
-    // Empty is allowed: auto mode then serves the mockup.
-    token: str('SIAMGPS_TOKEN', { allowEmpty: true }),
-    mode: oneOf('SIAMGPS_MODE', ['auto', 'live', 'demo']),
+    // Bearer token from the SIAMGPS doc (rev 1.2.3). Only ever in .env.
+    token: str('SIAMGPS_TOKEN'),
     timeoutMs: num('SIAMGPS_TIMEOUT_MS'),
     realtimeCacheMs: num('SIAMGPS_REALTIME_CACHE_MS'),
   },

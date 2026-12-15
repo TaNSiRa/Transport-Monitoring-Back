@@ -1,5 +1,5 @@
 // Approximate centres of the delivery areas SOI8 uses (its "route" names),
-// for the mockup's address line and as the fallback position of a customer
+// for tools/build-customer-master.mjs and google-places.mjs — the fallback position of a customer
 // OpenStreetMap could not find.
 export const AREAS = {
   'อมตะนคร(ชลบุรี)': [13.43, 101.02], 'เวลโกร์': [13.58, 100.97], 'สำโรง': [13.64, 100.6],
@@ -18,7 +18,7 @@ export const AREAS = {
   'คลองขุด': [13.58, 100.6],
 };
 
-/** The nearest area name to a point — the mockup's stand-in for sGeo. */
+/** The nearest area name to a point. */
 export function nearestArea(lat, lng) {
   let best = null;
   let bestD = Infinity;

@@ -126,8 +126,8 @@ export function overviewSteps(rows, trucks = null) {
   const truckItems = trucks
     ? trucks.map((t) => ({
         title: t.plate,
-        tag: t.state === 'out' ? 'ยังไม่กลับโรงงาน' : t.state === 'waiting' ? 'ยังไม่ออก' : '',
-        done: t.state === 'returned',
+        tag: t.state === 'out' ? 'ยังไม่กลับโรงงาน' : t.state === 'waiting' ? 'ยังไม่ออก' : t.state === 'nogps' ? 'ไม่มี GPS' : '',
+        done: t.done,
       }))
     : it.truck;
   const s42 = step('step42', truckItems);

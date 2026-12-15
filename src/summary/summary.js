@@ -51,9 +51,9 @@ function bucketBounds(key, group) {
 /** When the tracker first recorded anything (null while the tables are empty). */
 async function firstRecord() {
   const [row] = await query(
-    `SELECT (SELECT MIN(depart_time) FROM dbo.TRANSPORT_TRIP) AS t,
-            (SELECT MIN(enter_time) FROM dbo.TRANSPORT_GEOFENCE_VISIT) AS v,
-            (SELECT MIN(start_time) FROM dbo.TRANSPORT_PARKING) AS p`,
+    `SELECT (SELECT MIN(depart_time) FROM dbo.TRANSPORT_TRIP WHERE source = 'live') AS t,
+            (SELECT MIN(enter_time) FROM dbo.TRANSPORT_GEOFENCE_VISIT WHERE source = 'live') AS v,
+            (SELECT MIN(start_time) FROM dbo.TRANSPORT_PARKING WHERE source = 'live') AS p`,
   );
   const ms = [row?.t, row?.v, row?.p].filter((x) => x != null).map(fromDb);
   return ms.length ? Math.min(...ms) : null;
@@ -104,7 +104,7 @@ async function visits(r, now) {
     `SELECT id, trip_id, plate, driver_name, customer_code, customer_name, enter_time, exit_time,
             duration_min, delivered, alert_sent_at, source
      FROM dbo.TRANSPORT_GEOFENCE_VISIT
-     WHERE enter_time >= @a AND enter_time < @b ORDER BY enter_time`,
+     WHERE enter_time >= @a AND enter_time < @b AND source = 'live' ORDER BY enter_time`,
     { a: toDb(r.a), b: toDb(r.b) },
   );
   return rows.map((x) => {
@@ -133,7 +133,7 @@ async function parkings(r, now) {
     `SELECT id, trip_id, plate, driver_name, start_time, end_time, duration_min, lat, lng, location_text,
             alert_level, source
      FROM dbo.TRANSPORT_PARKING
-     WHERE start_time >= @a AND start_time < @b ORDER BY start_time`,
+     WHERE start_time >= @a AND start_time < @b AND source = 'live' ORDER BY start_time`,
     { a: toDb(r.a), b: toDb(r.b) },
   );
   return rows.map((x) => {
@@ -162,7 +162,7 @@ async function trips(r, now) {
     `SELECT id, plate, driver_name, trip_date, depart_time, return_time, status, distance_km, duration_min, source,
             (SELECT COUNT(*) FROM dbo.TRANSPORT_GEOFENCE_VISIT v WHERE v.trip_id = t.id AND v.delivered = 1) AS stops
      FROM dbo.TRANSPORT_TRIP t
-     WHERE depart_time >= @a AND depart_time < @b ORDER BY depart_time`,
+     WHERE depart_time >= @a AND depart_time < @b AND source = 'live' ORDER BY depart_time`,
     { a: toDb(r.a), b: toDb(r.b) },
   );
   return rows.map((x) => {

@@ -4,7 +4,7 @@
 //   database/02_seed_master.sql           settings, drivers, customers
 //   database/03_customers_one_to_one.sql  one customer name per location
 //   database/04_customers_by_cust_no.sql  one row per customer (cust_no)
-// then turns on "record demo GPS data" so the alerts can be tried locally.
+//   database/06_go_live.sql               13 drivers, no demo rows (GPS is live)
 //
 //   npm run db:setup-local
 //
@@ -53,9 +53,7 @@ await runFile(pool, path.join(DB, '01_create_tables.sql'));
 await runFile(pool, path.join(DB, '02_seed_master.sql'));
 await runFile(pool, path.join(DB, '03_customers_one_to_one.sql'));
 await runFile(pool, path.join(DB, '04_customers_by_cust_no.sql'));
-await pool.request().batch(
-  "UPDATE dbo.TRANSPORT_SETTING SET setting_value = N'1', updated_by = N'local setup' WHERE setting_key = N'record_demo_data' AND updated_by = N'seed';",
-);
+await runFile(pool, path.join(DB, '06_go_live.sql'));
 const [counts] = (
   await pool.request().query(`
     SELECT (SELECT COUNT(*) FROM dbo.TRANSPORT_MASTER_DRIVER) AS drivers,

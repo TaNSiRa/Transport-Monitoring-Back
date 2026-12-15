@@ -12,8 +12,9 @@
 // Every number above is a setting (TRANSPORT_SETTING, Settings page), read
 // again on every tick.
 //
-// Records come from SIAMGPS (or the mockup — only when record_demo_data is
-// on). On start the tracker catches up from where it stopped (per vehicle,
+// Records come from the live SIAMGPS feed, our trucks only (siamgps/fleet.js
+// — the SIAMGPS organisation also holds other sites' vehicles, which must not
+// get trips or LINE alerts). On start the tracker catches up from where it stopped (per vehicle,
 // TRANSPORT_TRACKER_STATE) using playback, so a restart loses nothing; alerts
 // for events older than alert_max_age_min are logged as "skipped", not sent.
 //
@@ -25,8 +26,7 @@
 import os from 'node:os';
 import { config } from '../config.js';
 import * as siamgps from '../siamgps/client.js';
-import { resolve } from '../siamgps/source.js';
-import { demoPlayback, demoRealtimeList, demoVehicles, setDemoYard } from '../siamgps/demo.js';
+import { realtimeOurs, vehiclesOurs } from '../siamgps/fleet.js';
 import { query } from '../db/pool.js';
 import { getSettings, onSettingsChange } from '../settings/store.js';
 import { geofenceCustomers, getMaster } from '../master/store.js';
@@ -458,26 +458,13 @@ async function loadStates() {
 
 // ── data source ─────────────────────────────────────────────────────────────
 
-async function fetchRealtime() {
-  return resolve(
-    async () => (await siamgps.realtimeList()).data ?? [],
-    () => demoRealtimeList().data,
-  );
-}
+const SOURCE = 'live'; // TRANSPORT_* rows written from SIAMGPS carry source = 'live'
 
-async function fetchVehicles(source) {
-  if (source === 'demo') return demoVehicles().data;
-  return (await siamgps.vehicles()).data ?? [];
-}
-
-async function fetchPlayback(source, vehicleId, from, to) {
+async function fetchPlayback(vehicleId, from, to) {
   const out = [];
   for (let a = from; a < to; a += PLAYBACK_CHUNK_MS) {
     const b = Math.min(to, a + PLAYBACK_CHUNK_MS);
-    const pb =
-      source === 'demo'
-        ? demoPlayback(vehicleId, a, b)
-        : await siamgps.playback(vehicleId, new Date(a).toISOString(), new Date(b).toISOString());
+    const pb = await siamgps.playback(vehicleId, new Date(a).toISOString(), new Date(b).toISOString());
     out.push(...(pb.data ?? []));
   }
   return out;
@@ -486,14 +473,13 @@ async function fetchPlayback(source, vehicleId, from, to) {
 async function context(source) {
   const s = await getSettings();
   const plant = { lat: s.get('plant_lat'), lng: s.get('plant_lng'), radius: s.get('plant_radius_m') };
-  setDemoYard(plant.lat, plant.lng);
   return { s, plant, customers: geofenceCustomers(), source, now: Date.now() };
 }
 
 /** Catches each vehicle up from its bookmark (or today's midnight) to now. */
-async function backfill(source) {
-  const ctx = await context(source);
-  const list = await fetchVehicles(source);
+async function backfill() {
+  const ctx = await context(SOURCE);
+  const list = (await vehiclesOurs()).data ?? [];
   for (const info of list) {
     // a long catch-up must not let the lease lapse under it
     if (!(await holdLease(ctx.s.get('tracker_poll_sec')))) throw new Error('เสีย lease ระหว่างตามข้อมูลย้อนหลัง');
@@ -507,7 +493,7 @@ async function backfill(source) {
     const from = v.lastTime != null ? v.lastTime + 1 : floor;
     if (from >= ctx.now) continue;
     try {
-      const recs = (await fetchPlayback(source, id, from, ctx.now)).map(parse).filter(Boolean).sort((a, b) => a.time - b.time);
+      const recs = (await fetchPlayback(id, from, ctx.now)).map(parse).filter(Boolean).sort((a, b) => a.time - b.time);
       for (const r of recs) await handle(v, r, ctx);
       await saveState(v);
     } catch (e) {
@@ -524,13 +510,9 @@ async function tick() {
   busy = true;
   try {
     const s = await getSettings();
-    const { source, data } = await fetchRealtime();
-    status.source = source;
-    status.recording = source === 'live' || s.get('record_demo_data');
-    if (!status.recording) {
-      status.note = 'ไม่บันทึกเหตุการณ์ — ตอนนี้เป็นข้อมูล GPS จำลอง (เปิด "บันทึกข้อมูลจำลอง" ในหน้าตั้งค่าเพื่อทดสอบ)';
-      return;
-    }
+    const data = (await realtimeOurs()).data ?? [];
+    status.source = SOURCE;
+    status.recording = true;
     const lead = await holdLease(s.get('tracker_poll_sec'));
     if (!lead) {
       // standby: follow the recording backend's bookmarks for the pages
@@ -550,10 +532,10 @@ async function tick() {
     }
     status.note = null;
     if (!status.backfilled) {
-      await backfill(source);
+      await backfill();
       status.backfilled = true;
     }
-    const ctx = await context(source);
+    const ctx = await context(SOURCE);
     for (const rec of data) {
       const info = rec.vehicleInfo;
       if (!info) continue;
@@ -620,6 +602,7 @@ export function liveState() {
   for (const v of vehicles.values()) {
     out.set(v.vehicleId, {
       plate: v.plate,
+      lastAt: v.lastTime == null ? null : new Date(v.lastTime).toISOString(),
       atPlant: v.atPlant,
       trip: v.trip ? { id: v.trip.id, departAt: new Date(v.trip.departAt).toISOString() } : null,
       visit: v.visit

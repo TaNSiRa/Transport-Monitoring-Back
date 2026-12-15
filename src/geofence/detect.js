@@ -4,8 +4,8 @@
 // radius for DWELL minutes (10 by default) has delivered to that customer.
 //
 // Input is SIAMGPS-shaped tracks — { vehicleInfo, data: [record…] } with
-// location.coordinates [lng, lat], time, speed — so the same code runs on the
-// mockup and, later, on real /playback/listByVehicleId data.
+// location.coordinates [lng, lat], time, speed — so it runs on
+// SIAMGPS /playback/listByVehicleId data (the tracker itself uses distanceM).
 
 const R = 6371000; // m
 

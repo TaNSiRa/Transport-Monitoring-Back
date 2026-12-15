@@ -3,24 +3,20 @@
 // whether a customer has been delivered.
 //
 // Rule (from the office): a truck that ENTERS a customer's radius and then
-// LEAVES it has delivered there. Customers are the plan day's delivery
-// locations, with positions and radii from the customer master.
+// LEAVES it has delivered there. The tracker (tracker/engine.js) records each
+// enter/exit from the live SIAMGPS feed in TRANSPORT_GEOFENCE_VISIT; this
+// reads today's rows back.
 //
-// Where the visits come from follows the GPS source:
-//   live  — the tracker (tracker/engine.js) records each enter/exit in
-//           TRANSPORT_GEOFENCE_VISIT; this reads today's rows back.
-//   demo  — worked out straight from the mockup fleet (demoDay), the same
-//           numbers the trips page uses. The database is not read: on the
-//           server the tracker does not record mockup data, so the table is
-//           empty and the two pages would disagree.
+// Customers are today's delivery stops in SOI8 (plan/day.js), with positions
+// and radii from the customer master. A customer with no pin in the master
+// cannot be geofenced: it is listed in `unpinned` so the page can ask for one.
 
-import * as siamgps from '../siamgps/client.js';
-import { resolve } from '../siamgps/source.js';
-import { demoCustomers, demoDay, demoRealtimeList, setDemoYard } from '../siamgps/demo.js';
-import { onMasterChange } from '../master/store.js';
+import { realtimeOurs } from '../siamgps/fleet.js';
+import { planToday, trucksInPlan } from '../plan/day.js';
+import { getMaster, onMasterChange } from '../master/store.js';
 import { query } from '../db/pool.js';
 import { getSettings } from '../settings/store.js';
-import { fromDb, toDb, bkkMidnight } from '../util/time.js';
+import { fromDb, toDb, bkkMidnight, bkkDate } from '../util/time.js';
 import { config } from '../config.js';
 
 const CACHE_MS = config.geofence.cacheMs;
@@ -32,15 +28,14 @@ onMasterChange(() => {
 });
 
 /**
- * One visit, whatever its source:
+ * Today's visits from the tracker, grouped by customer code:
  * { vehicleId, plate, driverName, from, to (ms, null while inside), minutes, counted }
  */
-
-/** Today's visits from the tracker, grouped by customer code. */
 async function dbVisits(since, now) {
   const rows = await query(
     `SELECT vehicle_id, plate, driver_name, customer_code, enter_time, exit_time, duration_min, delivered
-     FROM dbo.TRANSPORT_GEOFENCE_VISIT WHERE enter_time >= @since ORDER BY enter_time`,
+     FROM dbo.TRANSPORT_GEOFENCE_VISIT
+     WHERE enter_time >= @since AND source = 'live' ORDER BY enter_time`,
     { since: toDb(since) },
   );
   const by = new Map();
@@ -61,34 +56,32 @@ async function dbVisits(since, now) {
   return by;
 }
 
-/** The mockup day's visits, in the same shape. */
-function demoVisits(day, now) {
-  const by = new Map();
-  for (const [code, list] of day.visits) {
-    by.set(
-      code,
-      list.map((v) => {
-        const from = Date.parse(v.from);
-        const to = v.to == null ? null : Date.parse(v.to);
-        return {
-          vehicleId: v.vehicleId,
-          plate: v.plate,
-          driverName: null,
-          from,
-          to,
-          minutes: Math.floor(((to ?? now) - from) / MIN),
-          counted: v.counted,
-        };
-      }),
-    );
+/**
+ * The plan's delivery locations as geofence customers (pinned in the master),
+ * and the ones that have no pin yet.
+ */
+function planCustomers(plan) {
+  const pinned = new Map();
+  const unpinned = new Map();
+  for (const stops of trucksInPlan(plan).values()) {
+    for (const st of stops) {
+      const code = st.locationCode;
+      if (pinned.has(code) || unpinned.has(code)) continue;
+      const m = getMaster(code);
+      if (m && m.active && m.lat != null && m.lng != null) {
+        pinned.set(code, { id: code, name: m.name, lat: m.lat, lng: m.lng, radiusM: m.radiusM, area: m.route });
+      } else {
+        unpinned.set(code, { code, name: m?.name ?? st.locationName, plate: st.plate, foId: st.foId });
+      }
+    }
   }
-  return by;
+  return { customers: [...pinned.values()], unpinned: [...unpinned.values()] };
 }
 
 /** Customers with their delivery state, from visits grouped by customer code. */
-function customersFrom(byCode, now) {
+function customersFrom(list, byCode, now) {
   const iso = (ms) => (ms == null ? null : new Date(ms).toISOString());
-  return demoCustomers().map((c) => {
+  return list.map((c) => {
     const mine = byCode.get(c.id) ?? [];
     const done = mine.find((v) => v.counted);
     const here = mine.find((v) => v.to == null);
@@ -109,55 +102,44 @@ function customersFrom(byCode, now) {
 }
 
 /**
- * The mockup day as both pages see it — customers with delivery states plus
- * the plant trips and open parkings the trips page needs.
- * → { customers, plantTrips, parks, dwellMinutes }
- */
-export async function demoToday(now = Date.now()) {
-  const s = await getSettings();
-  setDemoYard(s.get('plant_lat'), s.get('plant_lng'));
-  const day = demoDay(now, {
-    visitMin: s.get('visit_min_minutes'),
-    parkAlert1: s.get('outside_park_alert1_min'),
-    parkAlert2: s.get('outside_park_alert2_min'),
-  });
-  return {
-    customers: customersFrom(demoVisits(day, now), now),
-    plantTrips: day.plantTrips,
-    parks: day.parks,
-    dwellMinutes: s.get('customer_dwell_alert_min'),
-  };
-}
-
-/**
- * { source, fallback, at, since, dwellMinutes,
- *   customers: [ …customer, status, deliveredAt, deliveredBy, present, visits ],
- *   realtime:  [ SIAMGPS realtime records ] }
+ * { source: 'live', at, since, dwellMinutes, rule,
+ *   plan,          today's plan from SOI8 ({ day, fos }) — empty when SOI8 is down
+ *   planError,     why the plan is empty, or null
+ *   customers:     [ …customer, status, deliveredAt, deliveredBy, present, visits ],
+ *   unpinned:      [ { code, name, plate, foId } ] — stops with no pin in the master
+ *   realtime:      [ SIAMGPS realtime records of our trucks ] }
+ *
+ * Throws only when SIAMGPS itself cannot be read.
  */
 export async function today() {
   if (cache && Date.now() - cache.at < CACHE_MS) return cache.value;
   const now = Date.now();
   const since = bkkMidnight(now);
-  const { source, data: realtime, fallback } = await resolve(
-    async () => (await siamgps.realtimeList()).data ?? [],
-    () => demoRealtimeList(now).data,
-  );
+  let plan;
+  let planError = null;
+  const [rt] = await Promise.all([
+    realtimeOurs(),
+    planToday(now).then(
+      (p) => { plan = p; },
+      (e) => { plan = { day: bkkDate(now), fos: [] }; planError = e.message; },
+    ),
+  ]);
   const s = await getSettings();
-  const customers =
-    source === 'demo'
-      ? (await demoToday(now)).customers
-      : customersFrom(await dbVisits(since, now), now);
+  const { customers, unpinned } = planCustomers(plan);
 
   const value = {
-    source,
-    fallback,
+    source: 'live',
+    fallback: null,
     at: new Date(now).toISOString(),
     since: new Date(since).toISOString(),
     // The page's "at the customer" bar fills up to the overstay alert.
     dwellMinutes: s.get('customer_dwell_alert_min'),
     rule: 'enter-exit',
-    customers,
-    realtime,
+    plan,
+    planError,
+    customers: customersFrom(customers, await dbVisits(since, now), now),
+    unpinned,
+    realtime: rt.data ?? [],
   };
   cache = { at: Date.now(), value };
   return value;

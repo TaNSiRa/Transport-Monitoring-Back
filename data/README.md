@@ -3,7 +3,6 @@
 | ไฟล์ | คืออะไร | มาจากไหน |
 |---|---|---|
 | `customers.json` | **Master ลูกค้า** — ลูกค้า 1 แถวต่อ `cust_no` (ที่ที่รถไปส่งจริง ไม่ใช้ `delivery_location` แล้ว) พร้อมพิกัดและรัศมี geofence | รายชื่อจาก `[ScadaReport].[dbo].[SOI8_DEL_FNISP_DATA]` `where mot_name <> 'customer'` (อ่านอย่างเดียว ผ่าน endpoint export ประวัติของ SOI8) · พิกัดจาก OpenStreetMap Nominatim |
-| `soi8_day.json` | แผนงานหนึ่งวันจริงที่ใช้เป็น mockup — รถ, FO, invoice (`docs[].customerCode` = cust_no) · FO หนึ่งใบแยกเป็นจุดแวะตามลูกค้าในใบส่งของ | วันที่ 2026-11-13 ในตารางเดียวกัน (อ่านอย่างเดียว) |
 
 ## พิกัดลูกค้า (`geoSource`)
 

@@ -17,7 +17,7 @@ export const SETTINGS = [
   // ── how movement is read ──
   { key: 'stopped_speed_kmh', group: 'rule', type: 'int', value: 5, min: 0, max: 30, unit: 'กม./ชม.', label: 'ความเร็วต่ำกว่านี้ถือว่าจอด' },
   { key: 'park_move_m', group: 'rule', type: 'int', value: 150, min: 20, max: 2000, unit: 'ม.', label: 'ขยับเกินระยะนี้ถือว่าออกจากจุดจอด' },
-  { key: 'visit_min_minutes', group: 'rule', type: 'int', value: 2, min: 0, max: 120, unit: 'นาที', label: 'อยู่ในรัศมีลูกค้าอย่างน้อยเท่านี้ถึงนับว่าส่งของ (กันรถวิ่งผ่าน)' },
+  { key: 'visit_min_minutes', group: 'rule', type: 'int', value: 5, min: 0, max: 120, unit: 'นาที', label: 'อยู่ในรัศมีลูกค้าอย่างน้อยเท่านี้ถึงนับว่าส่งของ (กันรถวิ่งผ่าน)' },
   { key: 'trip_min_minutes', group: 'rule', type: 'int', value: 15, min: 0, max: 600, unit: 'นาที', label: 'ออกจากโรงงานนานอย่างน้อยเท่านี้ถึงนับเป็น 1 เที่ยว' },
   { key: 'default_radius_m', group: 'rule', type: 'int', value: 300, min: 50, max: 3000, unit: 'ม.', label: 'รัศมีเริ่มต้นของลูกค้าใหม่' },
   { key: 'tracker_poll_sec', group: 'rule', type: 'int', value: 60, min: 15, max: 600, unit: 'วินาที', label: 'อ่านตำแหน่งรถทุก' },
@@ -30,8 +30,6 @@ export const SETTINGS = [
   { key: 'line_alert_outside', group: 'line', type: 'bool', value: true, label: 'ส่ง: จอดนอกรัศมีลูกค้าเกินเวลา' },
   { key: 'line_alert_trip', group: 'line', type: 'bool', value: true, label: 'ส่ง: สรุปเที่ยวเมื่อกลับถึงโรงงาน' },
 
-  // ── data ──
-  { key: 'record_demo_data', group: 'data', type: 'bool', value: false, label: 'บันทึกเหตุการณ์จากข้อมูล GPS จำลองด้วย (ใช้ทดสอบ)' },
 ];
 
 export const SETTING_BY_KEY = new Map(SETTINGS.map((s) => [s.key, s]));

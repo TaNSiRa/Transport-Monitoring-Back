@@ -6,14 +6,15 @@
 
 import { Router } from 'express';
 import { config } from '../config.js';
-import { fetchDeliveries } from '../soi8/client.js';
+import { cachedDeliveries } from '../soi8/client.js';
 import { overviewSteps } from '../soi8/overview.js';
 import { truckReturns } from '../soi8/trucks.js';
 import { transfers } from '../soi8/rows.js';
 import { planFromSoi8 } from '../plan/day.js';
-import { demoToday } from '../geofence/today.js';
-import { buildTrips } from '../plan/trips.js';
-import { demoRealtimeList } from '../siamgps/demo.js';
+import { today } from '../geofence/today.js';
+import { buildTrips, trackerToday } from '../plan/trips.js';
+import { SiamGpsError } from '../siamgps/client.js';
+import { gpsPlateKeys } from '../siamgps/fleet.js';
 import {
   listMaster, masterSource, createMaster, updateMaster, deleteMaster, recomputeDistances,
   RADIUS_MIN, RADIUS_MAX,
@@ -69,20 +70,8 @@ internalRouter.get('/auth/me', (req, res) => res.json({ user: req.user }));
 // page says so — it never substitutes made-up numbers.
 //
 // SOI8 reads SAP on every call; every open screen (3D and card view alike)
-// shares one call per window and date.
-const SOI8_CACHE_MS = config.soi8.cacheMs;
-const soi8Cache = new Map(); // date -> { at, rows }
-const SOI8_CACHE_DAYS = 4;
-
-async function soi8Rows(date) {
-  const hit = soi8Cache.get(date);
-  if (hit && Date.now() - hit.at < SOI8_CACHE_MS) return hit.rows;
-  const rows = await fetchDeliveries(date);
-  soi8Cache.delete(date);
-  soi8Cache.set(date, { at: Date.now(), rows });
-  while (soi8Cache.size > SOI8_CACHE_DAYS) soi8Cache.delete(soi8Cache.keys().next().value);
-  return rows;
-}
+// and the GPS side share one call per window and date (soi8/client.js).
+const soi8Rows = cachedDeliveries;
 
 /** The five pipeline stations of the 3D overview. STEP 4-2 = trucks back at the plant. */
 internalRouter.get('/dashboard', async (req, res) => {
@@ -120,8 +109,7 @@ internalRouter.get('/deliveries', async (req, res) => {
  * One day's delivery plan straight from SOI8 — truck → FO → customers → DOs,
  * on the truck that REALLY carries each DO (after any hand-over to another
  * truck), with docs[].movedFrom saying where a handed-over DO came from.
- * Same shape as backend/data/soi8_day.json, which the trips page and the GPS
- * mockup still replay; this is what they switch to once GPS is live.
+ * The trips page and the GPS page run on this plan for today (plan/day.js).
  */
 internalRouter.get('/plan', async (req, res) => {
   const date = String(req.query.date ?? todayISO());
@@ -135,24 +123,28 @@ internalRouter.get('/plan', async (req, res) => {
 });
 
 /**
- * The trips page: one trip per FO of the plan day (a real day of
- * SOI8_DEL_FNISP_DATA, mot_name <> 'customer'), with stop states from today's
- * geofence and driver names from the driver master.
+ * The trips page: one row per truck round of today's plan (SOI8, after the
+ * hand edits), with stop states from today's geofence (live SIAMGPS →
+ * tracker → TRANSPORT_GEOFENCE_VISIT), plant trips from TRANSPORT_TRIP and
+ * driver names from the driver master.
  */
 internalRouter.get('/trips', h(async (_req, res) => {
-  // The plan is the mockup day, so the trucks driving it are the mockup too:
-  // live GPS and the live tracker's rows belong to today's real trucks, not
-  // to this plan, and mixing them puts every truck "at the plant".
-  // (buildTrips(await today(), …, await trackerToday(), …) once the plan is live.)
-  // demoToday() is also what the GPS page's customer tab shows while GPS is
-  // the mockup, so the two pages agree on every delivery.
-  const s = await getSettings();
   const now = Date.now();
-  const day = await demoToday(now);
-  const t = { customers: day.customers, realtime: demoRealtimeList(now).data, dwellMinutes: day.dwellMinutes };
-  const tracker = { trips: day.plantTrips, parks: day.parks };
-  const { planDay, trips } = buildTrips(t, await driverMap(), tracker, s, now);
-  res.json({ date: todayISO(), planDay, source: 'demo', dwellMinutes: t.dwellMinutes, rule: 'enter-exit', trips });
+  let t;
+  try {
+    t = await today();
+  } catch (e) {
+    if (e instanceof SiamGpsError) return res.status(502).json({ error: 'SIAMGPS', message: e.message });
+    throw e;
+  }
+  if (t.planError) return res.status(502).json({ error: 'SOI8', message: t.planError });
+  const [s, drivers, tracker, keys] = await Promise.all([getSettings(), driverMap(), trackerToday(now), gpsPlateKeys()]);
+  const { planDay, trips } = buildTrips(t.plan, t, drivers, tracker, s, now, keys);
+  res.json({
+    date: todayISO(), planDay, source: 'live', dwellMinutes: t.dwellMinutes, rule: 'enter-exit',
+    visitMinMinutes: s.get('visit_min_minutes'),
+    unpinned: t.unpinned, trips,
+  });
 }));
 
 // ── customer master ─────────────────────────────────────────────────────────

@@ -28,7 +28,7 @@ async function sampleCustomerDwell(s) {
   const T = s.get('customer_dwell_alert_min');
   const [v] = await query(
     `SELECT TOP 1 * FROM dbo.TRANSPORT_GEOFENCE_VISIT
-     WHERE ISNULL(duration_min, DATEDIFF(minute, enter_time, DATEADD(hour, 7, SYSUTCDATETIME()))) >= @t
+     WHERE source = 'live' AND ISNULL(duration_min, DATEDIFF(minute, enter_time, DATEADD(hour, 7, SYSUTCDATETIME()))) >= @t
      ORDER BY id DESC`,
     { t: T },
   );
@@ -53,7 +53,7 @@ async function sampleOutside(s, level) {
   const l1 = s.get('outside_park_alert1_min');
   const limit = level === 2 ? s.get('outside_park_alert2_min') : l1;
   const [p] = await query(
-    `SELECT TOP 1 * FROM dbo.TRANSPORT_PARKING WHERE alert_level >= @lv ORDER BY id DESC`,
+    `SELECT TOP 1 * FROM dbo.TRANSPORT_PARKING WHERE source = 'live' AND alert_level >= @lv ORDER BY id DESC`,
     { lv: level },
   );
   if (p) {
@@ -73,7 +73,7 @@ async function sampleOutside(s, level) {
 }
 
 async function sampleTrip(s) {
-  const [t] = await query("SELECT TOP 1 * FROM dbo.TRANSPORT_TRIP WHERE status = 'returned' ORDER BY id DESC");
+  const [t] = await query("SELECT TOP 1 * FROM dbo.TRANSPORT_TRIP WHERE source = 'live' AND status = 'returned' ORDER BY id DESC");
   const base = {
     plantName: s.get('plant_name'),
     customerThresholdMin: s.get('customer_dwell_alert_min'),

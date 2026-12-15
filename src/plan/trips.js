@@ -34,8 +34,10 @@
 //   overstay — inside the customer longer than customer_dwell_alert_min
 //   longPark — an open TRANSPORT_PARKING (stopped outside customers ≥ alert 1)
 //   offline  — no GPS record for OFFLINE_MIN minutes
+//   noGps    — the truck is not in SIAMGPS at all (a hired truck): nothing
+//              but SOI8 is known about it
 
-import { loadDay, trucksInPlan, releaseMs } from './day.js';
+import { trucksInPlan, releaseMs } from './day.js';
 import { assignRounds } from './rounds.js';
 import { plateKey } from '../util/plate.js';
 import { query } from '../db/pool.js';
@@ -66,12 +68,12 @@ export async function trackerToday(now = Date.now()) {
   const since = bkkMidnight(now);
   const trips = await query(
     `SELECT plate, status, depart_time, return_time FROM dbo.TRANSPORT_TRIP
-     WHERE depart_time >= @since OR status = 'out' ORDER BY depart_time`,
+     WHERE source = 'live' AND (depart_time >= @since OR status = 'out') ORDER BY depart_time`,
     { since: toDb(since) },
   );
   const parks = await query(
     `SELECT plate, start_time, alert_level FROM dbo.TRANSPORT_PARKING
-     WHERE end_time IS NULL AND start_time >= @from ORDER BY start_time`,
+     WHERE source = 'live' AND end_time IS NULL AND start_time >= @from ORDER BY start_time`,
     { from: toDb(since - 24 * 3600_000) },
   );
   const group = (rows, map) => {
@@ -98,10 +100,12 @@ const isoOf = (t) => (t == null ? null : new Date(t).toISOString());
 const names = (legs) => legs.map((l) => l.fo.locationName).join(', ');
 
 /**
+ * [plan] = today's plan (plan/day.js planToday); [t] = geofence/today.js today().
  * [drivers] = Map plateKey → driver master entry (who drives this plate).
  * [tracker] = trackerToday(); [settings] = getSettings().
+ * [gpsKeys] = plate keys SIAMGPS knows (any state) — a truck outside it has no GPS.
  */
-export function buildTrips(t, drivers = new Map(), tracker = null, settings = null, now = Date.now()) {
+export function buildTrips(plan, t, drivers = new Map(), tracker = null, settings = null, now = Date.now(), gpsKeys = null) {
   const byLocation = new Map(t.customers.map((c) => [c.id, c]));
   const latest = new Map(
     (t.realtime ?? []).map((r) => [plateKey(r.vehicleInfo?._vehiPlateNo), r]),
@@ -110,8 +114,9 @@ export function buildTrips(t, drivers = new Map(), tracker = null, settings = nu
   const dwellLimit = settings?.get('customer_dwell_alert_min') ?? t.dwellMinutes ?? 30;
 
   const trips = [];
-  for (const [plate, fos] of trucksInPlan()) {
+  for (const [plate, fos] of trucksInPlan(plan)) {
     const key = plateKey(plate);
+    const noGps = gpsKeys != null && !gpsKeys.has(key);
     const plantTrips = tracker?.trips.get(key) ?? [];
     const outTrip = plantTrips.find((p) => p.status === 'out') ?? null;
     const park = (tracker?.parks.get(key) ?? []).at(-1) ?? null;
@@ -129,7 +134,7 @@ export function buildTrips(t, drivers = new Map(), tracker = null, settings = nu
       const mine = (c?.visits ?? []).filter((v) => plateKey(v.plate) === key);
       const done = mine.find((v) => v.counted) ?? null;
       const here = !done && plateKey(c?.present?.plate) === key ? mine.find((v) => v.to == null) ?? null : null;
-      return { fo, done, here, doneAt: ms(done?.to), hereSince: ms(here?.from), releasedAt: releaseMs(fo, now) };
+      return { fo, done, here, doneAt: ms(done?.to), hereSince: ms(here?.from), releasedAt: releaseMs(fo) };
     });
     // Round 1 / round 2 from the plant trips and the gate release times.
     const byFo = new Map(raw.map((l) => [l.fo, l]));
@@ -193,7 +198,9 @@ export function buildTrips(t, drivers = new Map(), tracker = null, settings = nu
       if (park && ['enroute', 'stopped', 'returning'].includes(state)) {
         flags.push({ kind: 'longPark', minutes: Math.floor((now - park.startAt) / MIN), level: park.level });
       }
-      if (offline && !['returned', 'delivered'].includes(state)) {
+      if (noGps) {
+        flags.push({ kind: 'noGps' });
+      } else if (offline && !['returned', 'delivered'].includes(state)) {
         flags.push({ kind: 'offline', minutes: offlineMin });
       }
 
@@ -232,7 +239,7 @@ export function buildTrips(t, drivers = new Map(), tracker = null, settings = nu
       visited.forEach((s, i) => { s.visitOrder = i + 1; });
 
       const current = at ?? (['enroute', 'stopped'].includes(state) && open.length === 1 ? open[0] : null);
-      // The plant trip this round went out on (TRANSPORT_TRIP / the mockup's).
+      // The plant trip this round went out on (TRANSPORT_TRIP).
       const plantTrip = mine.find((l) => l.plantTrip)?.plantTrip ?? null;
       trips.push({
         tripId,
@@ -257,7 +264,9 @@ export function buildTrips(t, drivers = new Map(), tracker = null, settings = nu
         state,
         since: isoOf(since),
         engine: state === 'stopped' ? engine : null,
-        detail: detailOf(state, { mine, open, done, at, since, now, engine, lastDoneAt, outRound, releases }),
+        detail: noGps && state === 'atPlant'
+          ? `ไม่มี GPS ในระบบ SIAMGPS · ${names(mine)}`
+          : detailOf(state, { mine, open, done, at, since, now, engine, lastDoneAt, outRound, releases }),
         flags,
         stopCount: stops.length,
         doneCount: done.length,
@@ -267,7 +276,7 @@ export function buildTrips(t, drivers = new Map(), tracker = null, settings = nu
     }
   }
   trips.sort((a, b) => ORDER[a.state] - ORDER[b.state] || a.truckNo.localeCompare(b.truckNo) || a.round - b.round);
-  return { planDay: loadDay().day, trips };
+  return { planDay: plan.day, trips };
 }
 
 /**
@@ -275,6 +284,7 @@ export function buildTrips(t, drivers = new Map(), tracker = null, settings = nu
  * customer names are long and the column cuts them off.
  */
 function detailOf(state, { mine, open, done, at, since, now, engine, lastDoneAt, outRound, releases }) {
+  const released = mine.some((l) => l.fo.released);
   const mins = since == null ? null : Math.max(0, Math.floor((now - since) / MIN));
   // One customer left: that is where the truck is going. More than one: it is
   // going to one of them, the system cannot tell which.
@@ -296,8 +306,7 @@ function detailOf(state, { mine, open, done, at, since, now, engine, lastDoneAt,
     }
     case 'queued': return `รอรถกลับจากรอบ ${outRound ?? 'ก่อนหน้า'} · ${names(mine)}`;
     default:
-      return releases.length
-        ? `ปล่อย FO ${hhmm(Math.min(...releases))} · ${names(mine)}`
-        : `ยังไม่ปล่อย FO · ${names(mine)}`;
+      if (releases.length) return `ปล่อย FO ${hhmm(Math.min(...releases))} · ${names(mine)}`;
+      return released ? `ปล่อย FO แล้ว · ${names(mine)}` : `ยังไม่ปล่อย FO · ${names(mine)}`;
   }
 }
