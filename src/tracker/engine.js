@@ -10,7 +10,9 @@
 //
 // A truck with no DO in SOI8 that day is idle (driven home, to a garage …):
 // its trips and visits are still recorded, but its parking is not watched and
-// it gets no LINE alert at all — the alerts are logged as skipped.
+// it gets no LINE alert at all — the alerts are logged as skipped. The same
+// goes for a truck that has FINISHED the day (every FO delivered and back at
+// the plant — plan/finished.js), from the moment it got back.
 //   back inside the plant radius       → trip returned, LINE trip summary
 //
 // Every number above is a setting (TRANSPORT_SETTING, Settings page), read
@@ -37,6 +39,7 @@ import { getSettings, onSettingsChange } from '../settings/store.js';
 import { geofenceCustomers, getMaster } from '../master/store.js';
 import { driverOf } from '../master/drivers.js';
 import { distanceM, customerAt } from '../geofence/detect.js';
+import { finishedTrucks } from '../plan/finished.js';
 import { sendLine } from '../line/line.js';
 import * as msg from '../line/messages.js';
 import { toDb, fromDb, bkkDate, bkkMidnight } from '../util/time.js';
@@ -131,6 +134,22 @@ async function idleOn(v, ctx, t) {
   return working != null && !working.has(plateKey(v.plate));
 }
 
+/** Logged in place of a LINE alert for a truck that has finished the day. */
+const FINISHED_SKIP = 'รถส่งครบและกลับถึงโรงงานแล้ววันนี้';
+
+/**
+ * Why [v] gets no parking watch and no LINE alert at [t]: no DO in SOI8 that
+ * day, or every FO delivered and the truck back at the plant before [t].
+ * null = watched and alerted as usual.
+ */
+async function quietReason(v, ctx, t) {
+  if (await idleOn(v, ctx, t)) return IDLE_SKIP;
+  const f = ctx.finished;
+  const at = f.at.get(plateKey(v.plate));
+  if (at != null && t >= at && bkkDate(t) === f.day) return FINISHED_SKIP;
+  return null;
+}
+
 // ── the state machine, one record at a time ─────────────────────────────────
 
 async function handle(v, r, ctx) {
@@ -150,9 +169,11 @@ async function handle(v, r, ctx) {
     if (step < 20_000) v.trip.km += step / 1000;
   }
 
-  // A truck with no DO in SOI8 that day is idle: its parking is not watched
-  // and it gets no LINE alert. (SOI8 unreachable → watched as before.)
-  const idle = await idleOn(v, ctx, r.time);
+  // A truck with no DO in SOI8 that day, or one that has finished the day,
+  // is quiet: its parking is not watched and it gets no LINE alert.
+  // (SOI8 / SIAMGPS unreachable → watched as before.)
+  const quiet = await quietReason(v, ctx, r.time);
+  const idle = quiet != null;
 
   // ── leaving a customer / parking ends before anything else starts ──
   if (v.visit && (!cust || cust.code !== v.visit.code)) await closeVisit(v, r.time, s);
@@ -200,7 +221,7 @@ async function handle(v, r, ctx) {
       });
       await sendLine('customer_dwell', m, {
         plate: v.plate, refId: v.visit.id,
-        skip: idle ? IDLE_SKIP : fresh(crossedAt) ? null : 'เหตุการณ์เก่า (ตามข้อมูลย้อนหลัง)',
+        skip: quiet ?? (fresh(crossedAt) ? null : 'เหตุการณ์เก่า (ตามข้อมูลย้อนหลัง)'),
       });
       await query('UPDATE dbo.TRANSPORT_GEOFENCE_VISIT SET alert_sent_at = @at WHERE id = @id', {
         at: toDb(now), id: v.visit.id,
@@ -380,9 +401,12 @@ async function closeTrip(v, r, ctx, dv, fresh) {
   });
   // a truck with no DO on the day it left nor the day it came back is idle
   const idle = await idleOn(v, ctx, t.departAt) && await idleOn(v, ctx, r.time);
+  // a trip that left after the truck had finished the day: no summary either
+  const quiet = idle ? IDLE_SKIP
+    : (await quietReason(v, ctx, t.departAt)) === FINISHED_SKIP ? FINISHED_SKIP : null;
   await sendLine('trip_summary', m, {
     plate: v.plate, refId: t.id,
-    skip: idle ? IDLE_SKIP : fresh(r.time) ? null : 'เหตุการณ์เก่า (ตามข้อมูลย้อนหลัง)',
+    skip: quiet ?? (fresh(r.time) ? null : 'เหตุการณ์เก่า (ตามข้อมูลย้อนหลัง)'),
   });
   await query('UPDATE dbo.TRANSPORT_TRIP SET summary_sent_at = @at WHERE id = @id', { at: toDb(now), id: t.id });
 }
@@ -492,7 +516,10 @@ async function context(source) {
     if (!byDay.has(day)) byDay.set(day, workingKeys(day));
     return byDay.get(day);
   };
-  return { s, plant, customers: geofenceCustomers(), source, now: Date.now(), workingOn };
+  const now = Date.now();
+  // trucks done for the day (all delivered, back at the plant), once per tick
+  const finished = await finishedTrucks(now);
+  return { s, plant, customers: geofenceCustomers(), source, now, workingOn, finished };
 }
 
 /** Catches each vehicle up from its bookmark (or today's midnight) to now. */
