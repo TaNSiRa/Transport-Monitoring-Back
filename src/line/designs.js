@@ -164,6 +164,28 @@ function tripEvents(v) {
   return ev.sort((a, b) => a.at - b.at);
 }
 
+/** "ไม่ได้เข้าส่ง": the round's planned customers the truck never delivered to. */
+function missedBox(v, dark = false) {
+  const list = v.missed ?? [];
+  if (!list.length) return [];
+  const red = dark ? N.red : C.red;
+  return [
+    V(
+      [
+        T(`ไม่ได้เข้าส่ง ${list.length} ราย`, { size: 'xs', weight: 'bold', color: red }),
+        ...list.map((x) => T(`• ${x.customerName}`, { size: 'xs', color: dark ? N.ink : C.sub, margin: 'xs' })),
+      ],
+      { margin: 'lg', paddingAll: '10px', cornerRadius: '10px', backgroundColor: dark ? N.card : C.redSoft },
+    ),
+  ];
+}
+
+/** "3 จุด", or "3/5 จุด" when some planned customers were not delivered. */
+const pointCount = (v) => {
+  const done = v.visits.filter((x) => x.delivered).length;
+  return v.missed?.length ? `${done}/${done + v.missed.length} จุด` : `${done} จุด`;
+};
+
 const overCount = (v) =>
   v.visits.filter((x) => x.minutes > v.customerThresholdMin).length + (v.parkings?.length ?? 0);
 
@@ -313,12 +335,13 @@ const card = {
         T('สรุปเที่ยวส่งของ', { size: 'lg', weight: 'bold', margin: 'lg' }),
         T(`${v.plantName} · ออก ${hhmm(v.departAt)} กลับ ${hhmm(v.returnAt)}`, { size: 'xs', color: C.muted }),
         cardTruck(v),
-        H([tile(duration(v.minutes), 'เวลารวม'), tile(v.distanceKm != null ? `${v.distanceKm} กม.` : '-', 'ระยะทาง'), tile(`${v.visits.filter((x) => x.delivered).length} จุด`, 'ลูกค้า')], {
+        H([tile(duration(v.minutes), 'เวลารวม'), tile(v.distanceKm != null ? `${v.distanceKm} กม.` : '-', 'ระยะทาง'), tile(pointCount(v), 'ลูกค้า')], {
           spacing: 'sm',
           margin: 'lg',
         }),
         T('ลูกค้าที่แวะ', { size: 'xs', color: C.muted, weight: 'bold', margin: 'xl' }),
         ...(v.visits.length ? v.visits.map(visitRow) : [T('ไม่พบการเข้ารัศมีลูกค้าในเที่ยวนี้', { size: 'xs', color: C.muted, margin: 'md' })]),
+        ...missedBox(v),
         V(
           issues
             ? [
@@ -504,10 +527,11 @@ const timeline = {
       [
         tlTruck(v),
         ...steps.map(step),
+        ...missedBox(v),
         tlFootStats([
           [shortDuration(v.minutes), 'เวลารวม', 3],
           [km1(v.distanceKm), 'ระยะทาง', 3],
-          [`${v.visits.filter((x) => x.delivered).length} จุด`, 'ลูกค้า', 2],
+          [pointCount(v), 'ลูกค้า', 2],
           [issues ? `${issues} ครั้ง` : 'ไม่มี', 'จอดเกินเวลา', 3],
         ]),
       ],
@@ -625,6 +649,7 @@ const night = {
         H([nTile('ทะเบียน', v.plate), nTile('คนขับ', driverName(v.driver))], { spacing: 'sm', margin: 'lg' }),
         nLabel(`เวลาที่ลูกค้า (เกณฑ์ ${v.customerThresholdMin} นาที)`, { margin: 'xl' }),
         ...(v.visits.length ? v.visits.map(visitBar) : [nLabel('ไม่พบการเข้ารัศมีลูกค้าในเที่ยวนี้', { margin: 'md' })]),
+        ...missedBox(v, true),
         ...((v.parkings ?? []).length
           ? [
               nLabel('จอดนอกรัศมีลูกค้า', { margin: 'xl' }),
@@ -748,8 +773,11 @@ const compact = {
     return cBubble(C.green, [
       cTop('✅', `กลับถึงโรงงาน ${hhmm(v.returnAt)}${v.demo ? ' (จำลอง)' : ''}`, C.green, { ...v, at: v.returnAt }),
       T(`${v.plate} · ${driverName(v.driver)}`, { size: 'sm', weight: 'bold', margin: 'sm' }),
-      T(`${duration(v.minutes)} · ${v.distanceKm ?? '-'} กม. · ${v.visits.filter((x) => x.delivered).length} จุด`, { size: 'xs', color: C.muted }),
+      T(`${duration(v.minutes)} · ${v.distanceKm ?? '-'} กม. · ${pointCount(v)}`, { size: 'xs', color: C.muted }),
       ...(lines.length ? [V(lines, { margin: 'sm', spacing: 'xs' })] : [T('ไม่พบการเข้ารัศมีลูกค้า', { size: 'xs', color: C.muted })]),
+      ...(v.missed?.length
+        ? [T(`✗ ไม่ได้เข้าส่ง: ${v.missed.map((x) => x.customerName).join(', ')}`, { size: 'xs', color: C.red, weight: 'bold' })]
+        : []),
       T(issues ? `จอดเกินเวลา ${issues} ครั้ง` : 'ไม่มีจอดเกินเวลา', { size: 'xs', weight: 'bold', color: issues ? C.red : C.green, margin: 'sm' }),
     ]);
   },

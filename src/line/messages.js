@@ -3,7 +3,8 @@
 //
 //   customerDwell   a truck has been inside a customer's radius over N min
 //   outsidePark     a truck has been parked outside any customer over 15/30 min
-//   tripSummary     a truck is back at the plant: every customer of the trip
+//   tripSummary     a truck is back at the plant: every planned customer of the
+//                   trip, and the round's customers it did not deliver to
 //
 // The bubbles come from designs.js; the office chose the "timeline" design.
 
@@ -42,7 +43,8 @@ export function outsidePark(v) {
 
 /**
  * v = { plate, driver, plantName, departAt, returnAt, minutes, distanceKm,
- *       visits:[{ customerName, enterAt, exitAt, minutes, delivered }],
+ *       visits:[{ customerCode, customerName, enterAt, exitAt, minutes, delivered }],
+ *       missed:[{ customerCode, customerName }]  (planned, not delivered),
  *       parkings:[{ place, lat, lng, startAt, endAt, minutes }],
  *       customerThresholdMin, park2Min, demo }
  */
@@ -63,6 +65,7 @@ export function tripSummary(v) {
   const altText =
     `${title}\n${v.plate} · ${v.driver?.name ?? '-'}\nออก ${hhmm(v.departAt)} กลับ ${hhmm(v.returnAt)} · ` +
     `${duration(v.minutes)} · ${km1(v.distanceKm)}\n${lines.join('\n') || 'ไม่พบการเข้ารัศมีลูกค้า'}` +
-    (overLines.length ? `\nจอดเกินเวลา:\n${overLines.join('\n')}` : '');
+    (overLines.length ? `\nจอดเกินเวลา:\n${overLines.join('\n')}` : '') +
+    (v.missed?.length ? `\nไม่ได้เข้าส่ง ${v.missed.length} ราย:\n${v.missed.map((x) => `- ${x.customerName}`).join('\n')}` : '');
   return { altText, contents: DESIGN.tripSummary(v) };
 }

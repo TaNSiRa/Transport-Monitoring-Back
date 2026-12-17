@@ -43,6 +43,7 @@ import { driverOf } from '../master/drivers.js';
 import { distanceM, customerAt, insidePolygon } from '../geofence/detect.js';
 import { finishedTrucks } from '../plan/finished.js';
 import { planCodesOn } from '../plan/day.js';
+import { checkTripAgainstPlan } from '../plan/tripPlan.js';
 import { sendLine } from '../line/line.js';
 import * as msg from '../line/messages.js';
 import { toDb, fromDb, bkkDate, bkkMidnight } from '../util/time.js';
@@ -344,6 +345,7 @@ export async function tripDetail(tripId) {
     if (!had || (had.exit_time == null && x.exit_time != null) || (x.duration_min ?? 0) > (had.duration_min ?? 0)) byKey.set(key, x);
   }
   const visits = [...byKey.values()].map((x) => ({
+    customerCode: x.customer_code,
     customerName: x.customer_name,
     enterAt: fromDb(x.enter_time),
     exitAt: fromDb(x.exit_time),
@@ -378,9 +380,9 @@ async function closeTrip(v, r, ctx, dv, fresh) {
     t.startMileage != null && r.mileage != null && r.mileage > t.startMileage ? (r.mileage - t.startMileage) / 1000 : null;
   const km = Math.round((byMileage ?? t.km) * 100) / 100;
 
-  const { visits, parkings } = await tripDetail(t.id);
+  const { visits: recorded, parkings } = await tripDetail(t.id);
 
-  if (minutes < s.get('trip_min_minutes') && !visits.length && !parkings.length) {
+  if (minutes < s.get('trip_min_minutes') && !recorded.length && !parkings.length) {
     // a quick hop outside the gate, not a delivery run
     await query('DELETE FROM dbo.TRANSPORT_TRIP WHERE id = @id', { id: t.id });
     return;
@@ -391,6 +393,10 @@ async function closeTrip(v, r, ctx, dv, fresh) {
     { at: toDb(r.time), km, m: minutes, mileage: r.mileage ?? null, id: t.id },
   );
 
+  // only the truck's planned customers, and the round's ones it never reached
+  const { visits, missed } = fresh(r.time)
+    ? await checkTripAgainstPlan(v.plate, t.departAt, r.time, recorded)
+    : { visits: recorded, missed: [] };
   const m = msg.tripSummary({
     plate: v.plate,
     driver: dv,
@@ -400,6 +406,7 @@ async function closeTrip(v, r, ctx, dv, fresh) {
     minutes,
     distanceKm: km,
     visits,
+    missed,
     parkings,
     customerThresholdMin: s.get('customer_dwell_alert_min'),
     park2Min: s.get('outside_park_alert2_min'),

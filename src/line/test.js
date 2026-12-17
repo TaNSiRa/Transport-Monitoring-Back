@@ -11,6 +11,7 @@ import { sendLine, validateLine } from './line.js';
 import * as msg from './messages.js';
 import { fromDb } from '../util/time.js';
 import { tripDetail } from '../tracker/engine.js';
+import { checkTripAgainstPlan } from '../plan/tripPlan.js';
 
 const MIN = 60_000;
 
@@ -80,12 +81,15 @@ async function sampleTrip(s) {
     park2Min: s.get('outside_park_alert2_min'),
   };
   if (t) {
-    const { visits, parkings } = await tripDetail(t.id);
+    const detail = await tripDetail(t.id);
+    const { visits, missed } = await checkTripAgainstPlan(t.plate, fromDb(t.depart_time), fromDb(t.return_time), detail.visits);
+    const { parkings } = detail;
     return msg.tripSummary({
       ...base,
       plate: t.plate, driver: await dv(t.plate), departAt: fromDb(t.depart_time), returnAt: fromDb(t.return_time),
       minutes: t.duration_min, distanceKm: t.distance_km == null ? null : Number(t.distance_km), demo: t.source === 'demo',
       visits,
+      missed,
       parkings,
     });
   }
@@ -100,6 +104,7 @@ async function sampleTrip(s) {
       customerName: c.name, enterAt: now - (240 - i * 90) * MIN, exitAt: now - (240 - i * 90 - (i ? 25 : 42)) * MIN,
       minutes: i ? 25 : 42, delivered: true,
     })),
+    missed: [{ customerCode: '-', customerName: 'ลูกค้าตัวอย่างที่ไม่ได้เข้าส่ง' }],
     parkings: [{ place: 'ข้างทาง (ตัวอย่าง)', lat: 13.62, lng: 100.78, startAt: now - 120 * MIN, endAt: now - 100 * MIN, minutes: 20 }],
   });
 }
