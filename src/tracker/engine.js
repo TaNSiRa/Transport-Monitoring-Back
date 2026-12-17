@@ -2,7 +2,9 @@
 // events in the database, sending LINE alerts as it goes.
 //
 //   leaves the plant radius            → TRANSPORT_TRIP (status out)
-//   enters a customer's radius         → TRANSPORT_GEOFENCE_VISIT (enter_time)
+//   enters a customer's area           → TRANSPORT_GEOFENCE_VISIT (enter_time)
+//     (only customers on THIS truck's plan that day — plan/day.js planCodesOn;
+//      SOI8 unreachable → every customer)
 //   leaves it again                    → exit_time; enter + exit = delivered
 //   inside a customer over N min       → LINE "อยู่ที่ลูกค้าเกิน N นาที"
 //   parked outside customers/plant     → TRANSPORT_PARKING once over 15 min,
@@ -38,8 +40,9 @@ import { query } from '../db/pool.js';
 import { getSettings, onSettingsChange } from '../settings/store.js';
 import { geofenceCustomers, getMaster } from '../master/store.js';
 import { driverOf } from '../master/drivers.js';
-import { distanceM, customerAt } from '../geofence/detect.js';
+import { distanceM, customerAt, insidePolygon } from '../geofence/detect.js';
 import { finishedTrucks } from '../plan/finished.js';
+import { planCodesOn } from '../plan/day.js';
 import { sendLine } from '../line/line.js';
 import * as msg from '../line/messages.js';
 import { toDb, fromDb, bkkDate, bkkMidnight } from '../util/time.js';
@@ -156,8 +159,11 @@ async function handle(v, r, ctx) {
   const { s, customers, plant, source, now } = ctx;
   if (v.lastTime != null && r.time <= v.lastTime) return;
 
-  const inPlant = distanceM(r.lat, r.lng, plant.lat, plant.lng) <= plant.radius;
-  const cust = inPlant ? null : customerAt(customers, r.lat, r.lng);
+  // the plant's drawn outline when there is one, otherwise its radius
+  const inPlant = plant.polygon
+    ? insidePolygon(plant.polygon, r.lat, r.lng)
+    : distanceM(r.lat, r.lng, plant.lat, plant.lng) <= plant.radius;
+  const cust = inPlant ? null : customerAt(await ctx.customersOf(v, r.time), r.lat, r.lng);
   const stopped = r.speed < s.get('stopped_speed_kmh');
   const fresh = (eventAt) => now - eventAt <= s.get('alert_max_age_min') * MIN;
   const driver = await driverOf(v.plate);
@@ -508,7 +514,7 @@ async function fetchPlayback(vehicleId, from, to) {
 
 async function context(source) {
   const s = await getSettings();
-  const plant = { lat: s.get('plant_lat'), lng: s.get('plant_lng'), radius: s.get('plant_radius_m') };
+  const plant = { lat: s.get('plant_lat'), lng: s.get('plant_lng'), radius: s.get('plant_radius_m'), polygon: s.get('plant_area') };
   // trucks working on a record's (Bangkok) day, read once per day per tick
   const byDay = new Map();
   const workingOn = (t) => {
@@ -516,10 +522,28 @@ async function context(source) {
     if (!byDay.has(day)) byDay.set(day, workingKeys(day));
     return byDay.get(day);
   };
+  // The customers a truck may be "at": those on its plan for a record's day.
+  // A truck parked in another customer's circle is not delivering there.
+  // SOI8 cannot say → every customer, as before.
+  const customers = geofenceCustomers();
+  const planByDay = new Map();
+  const mineBy = new Map();
+  const customersOf = async (v, t) => {
+    const day = bkkDate(t);
+    if (!planByDay.has(day)) planByDay.set(day, planCodesOn(day));
+    const plan = await planByDay.get(day);
+    if (plan == null) return customers;
+    const key = `${day}|${plateKey(v.plate)}`;
+    if (!mineBy.has(key)) {
+      const codes = plan.get(plateKey(v.plate));
+      mineBy.set(key, codes ? customers.filter((c) => codes.has(c.code)) : []);
+    }
+    return mineBy.get(key);
+  };
   const now = Date.now();
   // trucks done for the day (all delivered, back at the plant), once per tick
   const finished = await finishedTrucks(now);
-  return { s, plant, customers: geofenceCustomers(), source, now, workingOn, finished };
+  return { s, plant, customers, customersOf, source, now, workingOn, finished };
 }
 
 /** Catches each vehicle up from its bookmark (or today's midnight) to now. */

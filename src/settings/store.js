@@ -4,6 +4,7 @@
 
 import { query } from '../db/pool.js';
 import { SETTINGS, SETTING_BY_KEY, parseValue, toStored } from './defaults.js';
+import { checkPolygon } from '../geofence/area.js';
 
 let cache = null; // { at, values: Map }
 const CACHE_MS = 10_000;
@@ -70,6 +71,11 @@ export async function updateSettings(changes, user) {
   for (const [def, v] of parsed) next.set(def.key, v);
   if (next.get('outside_park_alert2_min') <= next.get('outside_park_alert1_min')) {
     throw new RangeError('เวลาแจ้งเตือนจอดนอกรัศมี ครั้งที่ 2 ต้องมากกว่าครั้งที่ 1');
+  }
+  // the plant outline must sit around the plant pin (also when the pin moves)
+  if (next.get('plant_area')) {
+    const area = checkPolygon(next.get('plant_area'), next.get('plant_lat'), next.get('plant_lng'), 'โรงงาน');
+    for (const p of parsed) if (p[0].key === 'plant_area') p[1] = area;
   }
   for (const [def, v] of parsed) {
     await query(

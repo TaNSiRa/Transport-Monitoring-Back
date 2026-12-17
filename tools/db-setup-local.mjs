@@ -5,7 +5,7 @@
 //   database/03_customers_one_to_one.sql  one customer name per location
 //   database/04_customers_by_cust_no.sql  one row per customer (cust_no)
 //   database/06_go_live.sql               13 drivers, no demo rows (GPS is live)
-//   database/07_customer_area.sql         customer area drawn on the map
+//   database/07_customer_area.sql         customer / plant area drawn on the map
 //
 //   npm run db:setup-local
 //

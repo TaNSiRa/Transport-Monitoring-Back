@@ -14,6 +14,7 @@
 import { cachedDeliveries } from '../soi8/client.js';
 import { bkkDate } from '../util/time.js';
 import { s, truckPlate, transfers } from '../soi8/rows.js';
+import { plateKey } from '../util/plate.js';
 
 /** Today's plan (Bangkok date of [now]); SOI8's rows are shared and cached. */
 export async function planToday(now = Date.now()) {
@@ -127,6 +128,25 @@ export function planFromSoi8(rows, day) {
 }
 
 /** [plan]'s stops grouped by truck plate, in FO id then customer order (plan/rounds.js gives the running order). */
+/**
+ * The customers each truck delivers to on [day] (Bangkok date): Map plateKey →
+ * Set of customer codes — or null when SOI8 cannot say. The tracker counts a
+ * truck "at a customer" only for these (office rule, 2026-12-17): a
+ * neighbour's circle the truck parks in is not a delivery.
+ */
+export async function planCodesOn(day) {
+  try {
+    const plan = planFromSoi8(await cachedDeliveries(day, { maxAgeMs: 60_000, staleOnError: true }), day);
+    const out = new Map();
+    for (const [plate, stops] of trucksInPlan(plan)) {
+      out.set(plateKey(plate), new Set(stops.map((st) => st.locationCode)));
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}
+
 export function trucksInPlan(plan) {
   const byPlate = new Map();
   for (const fo of plan.fos) {

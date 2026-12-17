@@ -157,7 +157,7 @@ internalRouter.get('/master/customers', h(async (_req, res) => {
     radiusMin: RADIUS_MIN,
     radiusMax: RADIUS_MAX,
     defaultRadius: s.get('default_radius_m'),
-    plant: { name: s.get('plant_name'), lat: s.get('plant_lat'), lng: s.get('plant_lng'), radiusM: s.get('plant_radius_m') },
+    plant: { name: s.get('plant_name'), lat: s.get('plant_lat'), lng: s.get('plant_lng'), radiusM: s.get('plant_radius_m'), polygon: s.get('plant_area') },
     customers: listMaster(),
   });
 }));

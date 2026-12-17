@@ -123,6 +123,7 @@ gpsRouter.get('/customers', async (_req, res) => {
         lat: s.get('plant_lat'),
         lng: s.get('plant_lng'),
         radiusM: s.get('plant_radius_m'),
+        polygon: s.get('plant_area'), // drawn outline, replaces the radius
       },
       source: t.source,
       fallback: t.fallback,

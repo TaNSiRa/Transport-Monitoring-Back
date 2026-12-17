@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { query } from '../db/pool.js';
 import { getSettings } from '../settings/store.js';
 import { distanceFromPlant, distancesFromPlant } from './distance.js';
-import { distanceM } from '../geofence/detect.js';
+import { checkPolygon } from '../geofence/area.js';
 
 const FALLBACK_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data/customers.json');
 
@@ -122,34 +122,6 @@ function checkPosition(lat, lng) {
   return [Number(la.toFixed(6)), Number(ln.toFixed(6))];
 }
 
-export const POLYGON_MAX_POINTS = 60;
-
-/**
- * An outline drawn on the map: [[lat, lng], …], 3 to POLYGON_MAX_POINTS
- * corners, each within RADIUS_MAX of the customer's pin (a corner far away is
- * a stray click). null / [] = remove the outline (back to the circle).
- * Returns the JSON to store, or null.
- */
-function checkPolygon(polygon, pinLat, pinLng) {
-  if (polygon == null || (Array.isArray(polygon) && polygon.length === 0)) return null;
-  if (!Array.isArray(polygon) || polygon.length < 3) {
-    throw new RangeError('พื้นที่ต้องมีอย่างน้อย 3 มุม');
-  }
-  if (polygon.length > POLYGON_MAX_POINTS) {
-    throw new RangeError(`พื้นที่มีได้ไม่เกิน ${POLYGON_MAX_POINTS} มุม`);
-  }
-  if (pinLat == null || pinLng == null) throw new RangeError('กำหนดตำแหน่งหมุดลูกค้าก่อนวาดพื้นที่');
-  const pts = polygon.map((p) => {
-    if (!Array.isArray(p) || p.length !== 2) throw new RangeError('รูปแบบพื้นที่ไม่ถูกต้อง');
-    const [la, ln] = checkPosition(p[0], p[1]);
-    if (distanceM(la, ln, pinLat, pinLng) > RADIUS_MAX) {
-      throw new RangeError(`มุมของพื้นที่ต้องอยู่ห่างหมุดลูกค้าไม่เกิน ${RADIUS_MAX} เมตร`);
-    }
-    return [la, ln];
-  });
-  return JSON.stringify(pts);
-}
-
 const text = (v, max) => (v == null ? null : String(v).replace(/\s+/g, ' ').trim().slice(0, max) || null);
 
 async function plant() {
@@ -224,7 +196,8 @@ export async function updateMaster(code, body = {}, user) {
   // `polygon` present (even null / []) = set or remove the outline.
   if (body.polygon !== undefined) {
     sets.push('area_polygon = @polygon');
-    p.polygon = checkPolygon(body.polygon, p.lat ?? c.lat, p.lng ?? c.lng);
+    const area = checkPolygon(body.polygon, p.lat ?? c.lat, p.lng ?? c.lng);
+    p.polygon = area ? JSON.stringify(area) : null;
   }
   if (!sets.length) return c;
   await query(

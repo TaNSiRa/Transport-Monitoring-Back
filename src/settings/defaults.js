@@ -8,6 +8,9 @@ export const SETTINGS = [
   { key: 'plant_lat', group: 'plant', type: 'number', value: 13.5443, min: 5, max: 21, label: 'ละติจูดโรงงาน' },
   { key: 'plant_lng', group: 'plant', type: 'number', value: 100.6661, min: 97, max: 106, label: 'ลองจิจูดโรงงาน' },
   { key: 'plant_radius_m', group: 'plant', type: 'int', value: 500, min: 50, max: 3000, unit: 'ม.', label: 'รัศมีโรงงาน (เข้าวงนี้ = กลับถึงโรงงาน)' },
+  // The plant's outline drawn on the Master page ([[lat, lng], …]); replaces
+  // the radius when set. Group 'map': edited on the map, not on the Settings page.
+  { key: 'plant_area', group: 'map', type: 'polygon', value: null, label: 'พื้นที่โรงงาน (วาดบนแผนที่)' },
 
   // ── alerts ──
   { key: 'customer_dwell_alert_min', group: 'alert', type: 'int', value: 30, min: 1, max: 600, unit: 'นาที', label: 'แจ้งเตือนเมื่ออยู่ในรัศมีลูกค้าเกิน' },
@@ -37,12 +40,20 @@ export const SETTING_BY_KEY = new Map(SETTINGS.map((s) => [s.key, s]));
 /** Text form as stored in TRANSPORT_SETTING.setting_value. */
 export function toStored(def, value) {
   if (def.type === 'bool') return value ? '1' : '0';
+  if (def.type === 'polygon') return value ? JSON.stringify(value) : '';
   return String(value);
 }
 
 /** Parsed and checked; throws RangeError with a message for the page. */
 export function parseValue(def, raw) {
   if (def.type === 'bool') return raw === true || raw === 1 || raw === '1' || raw === 'true';
+  if (def.type === 'polygon') {
+    // corners are checked against the plant pin in settings/store.js
+    const v = typeof raw === 'string' ? (raw.trim() ? JSON.parse(raw) : null) : raw;
+    if (v == null || (Array.isArray(v) && v.length === 0)) return null;
+    if (!Array.isArray(v) || v.length < 3) throw new RangeError(`${def.label} ต้องมีอย่างน้อย 3 มุม`);
+    return v;
+  }
   if (def.type === 'text') {
     const s = String(raw ?? '').trim();
     if (!s) throw new RangeError(`${def.label} ต้องไม่ว่าง`);
