@@ -38,15 +38,39 @@ function parse(rec) {
   return { lng: Number(c[0]), lat: Number(c[1]), time, speed: Number(rec.speed) || 0 };
 }
 
-/** The customer whose circle contains the point (nearest centre wins). */
-function customerAt(customers, lat, lng) {
+/**
+ * True when the point is inside the polygon [[lat, lng], …] (ray casting).
+ * Customer sites are a few hundred metres across, so treating lat/lng as
+ * flat x/y is exact enough.
+ */
+export function insidePolygon(polygon, lat, lng) {
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const [yi, xi] = polygon[i];
+    const [yj, xj] = polygon[j];
+    if (yi > lat !== yj > lat && lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+/** A customer with an outline drawn on the map uses it instead of its circle. */
+export const hasArea = (c) => Array.isArray(c.polygon) && c.polygon.length >= 3;
+
+/**
+ * The customer whose area contains the point: a drawn outline wins over a
+ * circle (the office drew it on purpose), then the nearest pin.
+ */
+export function customerAt(customers, lat, lng) {
   let best = null;
-  let bestD = Infinity;
+  let bestRank = Infinity;
   for (const c of customers) {
     const d = distanceM(lat, lng, c.lat, c.lng);
-    if (d <= c.radiusM && d < bestD) {
+    const area = hasArea(c);
+    if (area ? !insidePolygon(c.polygon, lat, lng) : d > c.radiusM) continue;
+    const rank = (area ? 0 : 1e9) + d;
+    if (rank < bestRank) {
       best = c;
-      bestD = d;
+      bestRank = rank;
     }
   }
   return best;

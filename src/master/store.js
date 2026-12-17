@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { query } from '../db/pool.js';
 import { getSettings } from '../settings/store.js';
 import { distanceFromPlant, distancesFromPlant } from './distance.js';
+import { distanceM } from '../geofence/detect.js';
 
 const FALLBACK_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data/customers.json');
 
@@ -29,6 +30,17 @@ const RELOAD_MS = 60_000;
 // only ever holds ["<name>"] (kept in step with name, never sent to the app).
 const onlyName = (name) => JSON.stringify([name]);
 
+/** area_polygon as stored (JSON), or null when unset / unreadable. */
+function readPolygon(v) {
+  if (!v) return null;
+  try {
+    const p = JSON.parse(v);
+    return Array.isArray(p) && p.length >= 3 ? p : null;
+  } catch {
+    return null;
+  }
+}
+
 function shape(r) {
   const num = (v) => (v == null ? null : Number(v));
   return {
@@ -39,6 +51,8 @@ function shape(r) {
     lat: num(r.lat),
     lng: num(r.lng),
     radiusM: r.radius_m,
+    // Outline drawn on the map ([[lat, lng], …]) — replaces the circle; null = circle.
+    polygon: readPolygon(r.area_polygon),
     geoSource: r.geo_source ?? 'none',
     osmName: r.osm_name ?? null,
     distanceKm: num(r.distance_km),
@@ -108,6 +122,34 @@ function checkPosition(lat, lng) {
   return [Number(la.toFixed(6)), Number(ln.toFixed(6))];
 }
 
+export const POLYGON_MAX_POINTS = 60;
+
+/**
+ * An outline drawn on the map: [[lat, lng], …], 3 to POLYGON_MAX_POINTS
+ * corners, each within RADIUS_MAX of the customer's pin (a corner far away is
+ * a stray click). null / [] = remove the outline (back to the circle).
+ * Returns the JSON to store, or null.
+ */
+function checkPolygon(polygon, pinLat, pinLng) {
+  if (polygon == null || (Array.isArray(polygon) && polygon.length === 0)) return null;
+  if (!Array.isArray(polygon) || polygon.length < 3) {
+    throw new RangeError('พื้นที่ต้องมีอย่างน้อย 3 มุม');
+  }
+  if (polygon.length > POLYGON_MAX_POINTS) {
+    throw new RangeError(`พื้นที่มีได้ไม่เกิน ${POLYGON_MAX_POINTS} มุม`);
+  }
+  if (pinLat == null || pinLng == null) throw new RangeError('กำหนดตำแหน่งหมุดลูกค้าก่อนวาดพื้นที่');
+  const pts = polygon.map((p) => {
+    if (!Array.isArray(p) || p.length !== 2) throw new RangeError('รูปแบบพื้นที่ไม่ถูกต้อง');
+    const [la, ln] = checkPosition(p[0], p[1]);
+    if (distanceM(la, ln, pinLat, pinLng) > RADIUS_MAX) {
+      throw new RangeError(`มุมของพื้นที่ต้องอยู่ห่างหมุดลูกค้าไม่เกิน ${RADIUS_MAX} เมตร`);
+    }
+    return [la, ln];
+  });
+  return JSON.stringify(pts);
+}
+
 const text = (v, max) => (v == null ? null : String(v).replace(/\s+/g, ' ').trim().slice(0, max) || null);
 
 async function plant() {
@@ -147,7 +189,7 @@ export async function createMaster(body, user) {
   return getMaster(code);
 }
 
-/** Edits: any of name, route, radiusM, lat+lng, active. */
+/** Edits: any of name, route, radiusM, lat+lng, polygon, active. */
 export async function updateMaster(code, body = {}, user) {
   requireDb();
   const c = getMaster(code);
@@ -178,6 +220,11 @@ export async function updateMaster(code, body = {}, user) {
     const dist = await distanceFromPlant(await plant(), lat, lng);
     sets.push("lat = @lat, lng = @lng, geo_source = 'manual', distance_km = @dkm, duration_min = @dmin, distance_source = @dsrc");
     Object.assign(p, { lat, lng, dkm: dist.distanceKm, dmin: dist.durationMin, dsrc: dist.distanceSource });
+  }
+  // `polygon` present (even null / []) = set or remove the outline.
+  if (body.polygon !== undefined) {
+    sets.push('area_polygon = @polygon');
+    p.polygon = checkPolygon(body.polygon, p.lat ?? c.lat, p.lng ?? c.lng);
   }
   if (!sets.length) return c;
   await query(

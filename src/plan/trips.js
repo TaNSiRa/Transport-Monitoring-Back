@@ -140,6 +140,8 @@ export function buildTrips(plan, t, drivers = new Map(), tracker = null, setting
     const byFo = new Map(raw.map((l) => [l.fo, l]));
     const { rounds, roundCount } = assignRounds(fos, {
       releaseAt: (fo) => byFo.get(fo).releasedAt,
+      // P01 has no release time, only whether the FO was released
+      released: (fo) => fo.released === true,
       visitAt: (fo) => ms((byFo.get(fo).done ?? byFo.get(fo).here)?.from),
       plantTrips,
       dayStart: bkkMidnight(now),

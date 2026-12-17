@@ -25,7 +25,8 @@ export async function planToday(now = Date.now()) {
 
 /**
  * When [fo] was released at the gate, epoch ms — or null: P01 has no release
- * time (fo_complete_time), only whether it was released (fo.released).
+ * time (release_time), only whether it was released (fo.released = fo_status
+ * COMPLETED, set by the guard's Release; RECHECKED ALL = loaded, not out yet).
  */
 export function releaseMs(fo) {
   const at = fo.releaseAt ? Date.parse(fo.releaseAt) : NaN;
@@ -67,7 +68,7 @@ export function stopsOf(fo) {
  *
  * Only truck jobs (pickup_type TRUCK with a real plate); customer pick-ups,
  * รอจัดรถ and ไม่มี FO have no truck to follow. P01 has no release time
- * (fo_complete_time), so releaseAt is null and `released` says whether the
+ * (release_time), so releaseAt is null and `released` says whether the
  * gate released the FO.
  */
 export function planFromSoi8(rows, day) {

@@ -31,7 +31,22 @@ export async function fleetKeys(now = Date.now()) {
   return keys;
 }
 
-export const plateOfInfo = (info) => (info?._vehiPlateNo ?? '').trim() || (info?._name ?? '').trim();
+/**
+ * Plate keys of the trucks that carry a DO in SOI8 on [day] (YYYY-MM-DD,
+ * Bangkok) — the trucks that work that day. A truck of the driver master that
+ * is not among them is idle: followed on the map, but not alerted for parking.
+ * null when SOI8 cannot say (unreachable and nothing cached).
+ */
+export async function workingKeys(day) {
+  try {
+    const rows = await cachedDeliveries(day, { maxAgeMs: 5 * 60_000, staleOnError: true });
+    return new Set(rows.map(truckPlate).filter(Boolean).map(plateKey));
+  } catch {
+    return null;
+  }
+}
+
+export const plateOfInfo =(info) => (info?._vehiPlateNo ?? '').trim() || (info?._name ?? '').trim();
 
 const ours = (keys, info) => keys.has(plateKey(plateOfInfo(info)));
 

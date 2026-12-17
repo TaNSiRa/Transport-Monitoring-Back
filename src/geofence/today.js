@@ -18,6 +18,7 @@ import { query } from '../db/pool.js';
 import { getSettings } from '../settings/store.js';
 import { fromDb, toDb, bkkMidnight, bkkDate } from '../util/time.js';
 import { config } from '../config.js';
+import { plateKey } from '../util/plate.js';
 
 const CACHE_MS = config.geofence.cacheMs;
 const MIN = 60_000;
@@ -69,7 +70,7 @@ function planCustomers(plan) {
       if (pinned.has(code) || unpinned.has(code)) continue;
       const m = getMaster(code);
       if (m && m.active && m.lat != null && m.lng != null) {
-        pinned.set(code, { id: code, name: m.name, lat: m.lat, lng: m.lng, radiusM: m.radiusM, area: m.route });
+        pinned.set(code, { id: code, name: m.name, lat: m.lat, lng: m.lng, radiusM: m.radiusM, polygon: m.polygon, area: m.route });
       } else {
         unpinned.set(code, { code, name: m?.name ?? st.locationName, plate: st.plate, foId: st.foId });
       }
@@ -78,11 +79,16 @@ function planCustomers(plan) {
   return { customers: [...pinned.values()], unpinned: [...unpinned.values()] };
 }
 
-/** Customers with their delivery state, from visits grouped by customer code. */
-function customersFrom(list, byCode, now) {
+/**
+ * Customers with their delivery state, from visits grouped by customer code.
+ * [working] = plate keys of the trucks in today's plan: only their visits
+ * count (an idle truck passing a customer neither delivers there nor
+ * overstays). null = no plan to go by (SOI8 down) → every visit counts.
+ */
+function customersFrom(list, byCode, now, working = null) {
   const iso = (ms) => (ms == null ? null : new Date(ms).toISOString());
   return list.map((c) => {
-    const mine = byCode.get(c.id) ?? [];
+    const mine = (byCode.get(c.id) ?? []).filter((v) => working == null || working.has(plateKey(v.plate)));
     const done = mine.find((v) => v.counted);
     const here = mine.find((v) => v.to == null);
     let status = 'pending';
@@ -137,7 +143,12 @@ export async function today() {
     rule: 'enter-exit',
     plan,
     planError,
-    customers: customersFrom(customers, await dbVisits(since, now), now),
+    customers: customersFrom(
+      customers,
+      await dbVisits(since, now),
+      now,
+      planError ? null : new Set([...trucksInPlan(plan).keys()].map(plateKey)),
+    ),
     unpinned,
     realtime: rt.data ?? [],
   };

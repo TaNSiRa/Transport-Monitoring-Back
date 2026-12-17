@@ -5,6 +5,7 @@
 //   database/03_customers_one_to_one.sql  one customer name per location
 //   database/04_customers_by_cust_no.sql  one row per customer (cust_no)
 //   database/06_go_live.sql               13 drivers, no demo rows (GPS is live)
+//   database/07_customer_area.sql         customer area drawn on the map
 //
 //   npm run db:setup-local
 //
@@ -54,6 +55,7 @@ await runFile(pool, path.join(DB, '02_seed_master.sql'));
 await runFile(pool, path.join(DB, '03_customers_one_to_one.sql'));
 await runFile(pool, path.join(DB, '04_customers_by_cust_no.sql'));
 await runFile(pool, path.join(DB, '06_go_live.sql'));
+await runFile(pool, path.join(DB, '07_customer_area.sql'));
 const [counts] = (
   await pool.request().query(`
     SELECT (SELECT COUNT(*) FROM dbo.TRANSPORT_MASTER_DRIVER) AS drivers,

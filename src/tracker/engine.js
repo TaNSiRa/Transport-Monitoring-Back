@@ -7,6 +7,10 @@
 //   inside a customer over N min       → LINE "อยู่ที่ลูกค้าเกิน N นาที"
 //   parked outside customers/plant     → TRANSPORT_PARKING once over 15 min,
 //                                         LINE at 15 and again at 30 min
+//
+// A truck with no DO in SOI8 that day is idle (driven home, to a garage …):
+// its trips and visits are still recorded, but its parking is not watched and
+// it gets no LINE alert at all — the alerts are logged as skipped.
 //   back inside the plant radius       → trip returned, LINE trip summary
 //
 // Every number above is a setting (TRANSPORT_SETTING, Settings page), read
@@ -26,12 +30,13 @@
 import os from 'node:os';
 import { config } from '../config.js';
 import * as siamgps from '../siamgps/client.js';
-import { realtimeOurs, vehiclesOurs } from '../siamgps/fleet.js';
+import { realtimeOurs, vehiclesOurs, workingKeys } from '../siamgps/fleet.js';
+import { plateKey } from '../util/plate.js';
 import { query } from '../db/pool.js';
 import { getSettings, onSettingsChange } from '../settings/store.js';
 import { geofenceCustomers, getMaster } from '../master/store.js';
 import { driverOf } from '../master/drivers.js';
-import { distanceM } from '../geofence/detect.js';
+import { distanceM, customerAt } from '../geofence/detect.js';
 import { sendLine } from '../line/line.js';
 import * as msg from '../line/messages.js';
 import { toDb, fromDb, bkkDate, bkkMidnight } from '../util/time.js';
@@ -99,19 +104,6 @@ const plateOf = (info) => (info?._vehiPlateNo ?? '').trim() || (info?._name ?? '
 
 // ── geometry ────────────────────────────────────────────────────────────────
 
-function customerAt(customers, lat, lng) {
-  let best = null;
-  let bestD = Infinity;
-  for (const c of customers) {
-    const d = distanceM(lat, lng, c.lat, c.lng);
-    if (d <= c.radiusM && d < bestD) {
-      best = c;
-      bestD = d;
-    }
-  }
-  return best;
-}
-
 function nearestCustomer(customers, lat, lng) {
   let best = null;
   let bestD = Infinity;
@@ -126,6 +118,18 @@ function nearestCustomer(customers, lat, lng) {
 }
 
 const mins = (a, b) => Math.max(0, Math.round((b - a) / MIN));
+
+/** Logged in place of a LINE alert for a truck with no work that day. */
+const IDLE_SKIP = 'รถไม่มีงานใน SOI8 วันนี้';
+
+/**
+ * True when [v]'s plate carries no DO in SOI8 on the (Bangkok) day of [t].
+ * False when SOI8 cannot say — then the truck is alerted as before.
+ */
+async function idleOn(v, ctx, t) {
+  const working = await ctx.workingOn(t);
+  return working != null && !working.has(plateKey(v.plate));
+}
 
 // ── the state machine, one record at a time ─────────────────────────────────
 
@@ -146,9 +150,13 @@ async function handle(v, r, ctx) {
     if (step < 20_000) v.trip.km += step / 1000;
   }
 
+  // A truck with no DO in SOI8 that day is idle: its parking is not watched
+  // and it gets no LINE alert. (SOI8 unreachable → watched as before.)
+  const idle = await idleOn(v, ctx, r.time);
+
   // ── leaving a customer / parking ends before anything else starts ──
   if (v.visit && (!cust || cust.code !== v.visit.code)) await closeVisit(v, r.time, s);
-  if (v.park && (inPlant || cust || !stopped || distanceM(v.park.lat, v.park.lng, r.lat, r.lng) > s.get('park_move_m'))) {
+  if (v.park && (idle || inPlant || cust || !stopped || distanceM(v.park.lat, v.park.lng, r.lat, r.lng) > s.get('park_move_m'))) {
     await closePark(v, r.time);
   }
 
@@ -191,7 +199,8 @@ async function handle(v, r, ctx) {
         demo: source === 'demo', at: r.time,
       });
       await sendLine('customer_dwell', m, {
-        plate: v.plate, refId: v.visit.id, skip: fresh(crossedAt) ? null : 'เหตุการณ์เก่า (ตามข้อมูลย้อนหลัง)',
+        plate: v.plate, refId: v.visit.id,
+        skip: idle ? IDLE_SKIP : fresh(crossedAt) ? null : 'เหตุการณ์เก่า (ตามข้อมูลย้อนหลัง)',
       });
       await query('UPDATE dbo.TRANSPORT_GEOFENCE_VISIT SET alert_sent_at = @at WHERE id = @id', {
         at: toDb(now), id: v.visit.id,
@@ -200,7 +209,7 @@ async function handle(v, r, ctx) {
   }
 
   // ── parked outside every customer and the plant ──
-  if (!inPlant && !cust && stopped && !v.park) {
+  if (!idle && !inPlant && !cust && stopped && !v.park) {
     v.park = { id: null, startAt: r.time, lat: r.lat, lng: r.lng, place: r.place, level: 0 };
   }
   if (v.park) {
@@ -369,8 +378,11 @@ async function closeTrip(v, r, ctx, dv, fresh) {
     park2Min: s.get('outside_park_alert2_min'),
     demo: source === 'demo',
   });
+  // a truck with no DO on the day it left nor the day it came back is idle
+  const idle = await idleOn(v, ctx, t.departAt) && await idleOn(v, ctx, r.time);
   await sendLine('trip_summary', m, {
-    plate: v.plate, refId: t.id, skip: fresh(r.time) ? null : 'เหตุการณ์เก่า (ตามข้อมูลย้อนหลัง)',
+    plate: v.plate, refId: t.id,
+    skip: idle ? IDLE_SKIP : fresh(r.time) ? null : 'เหตุการณ์เก่า (ตามข้อมูลย้อนหลัง)',
   });
   await query('UPDATE dbo.TRANSPORT_TRIP SET summary_sent_at = @at WHERE id = @id', { at: toDb(now), id: t.id });
 }
@@ -473,7 +485,14 @@ async function fetchPlayback(vehicleId, from, to) {
 async function context(source) {
   const s = await getSettings();
   const plant = { lat: s.get('plant_lat'), lng: s.get('plant_lng'), radius: s.get('plant_radius_m') };
-  return { s, plant, customers: geofenceCustomers(), source, now: Date.now() };
+  // trucks working on a record's (Bangkok) day, read once per day per tick
+  const byDay = new Map();
+  const workingOn = (t) => {
+    const day = bkkDate(t);
+    if (!byDay.has(day)) byDay.set(day, workingKeys(day));
+    return byDay.get(day);
+  };
+  return { s, plant, customers: geofenceCustomers(), source, now: Date.now(), workingOn };
 }
 
 /** Catches each vehicle up from its bookmark (or today's midnight) to now. */
