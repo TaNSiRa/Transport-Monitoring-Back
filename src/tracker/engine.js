@@ -556,9 +556,33 @@ async function context(source) {
     return mineBy.get(key);
   };
   const now = Date.now();
-  // trucks done for the day (all delivered, back at the plant), once per tick
-  const finished = await finishedTrucks(now);
+  // trucks done for the day (back at the plant), once per tick
+  const finished = stickyFinished(await finishedTrucks(now));
   return { s, plant, customers, customersOf, source, now, workingOn, finished };
+}
+
+/** The plan day, and plateKey → { at: first seen finished, fos: its FO ids then }. */
+let finishedSeen = { day: null, by: new Map() };
+
+/**
+ * Once finished, a truck stays finished for the rest of the day: a truck that
+ * came back short (missed) and later goes out to the missed customer would
+ * otherwise read "not finished" again the moment it gets there. Only an FO
+ * added to the truck after that (new work) makes it "not finished" again.
+ */
+function stickyFinished(f) {
+  if (f.day == null) return f; // SOI8 / SIAMGPS unknown: watched as before
+  if (finishedSeen.day !== f.day) finishedSeen = { day: f.day, by: new Map() };
+  const by = finishedSeen.by;
+  for (const [k, had] of by) {
+    const now = f.fos.get(k) ?? new Set();
+    if ([...now].some((id) => !had.fos.has(id))) by.delete(k); // new FO: watch again
+  }
+  for (const [k, t] of f.at) {
+    const had = by.get(k);
+    if (had == null || t < had.at) by.set(k, { at: t, fos: new Set(f.fos.get(k) ?? []) });
+  }
+  return { day: f.day, at: new Map([...by].map(([k, x]) => [k, x.at])) };
 }
 
 /** Catches each vehicle up from its bookmark (or today's midnight) to now. */
