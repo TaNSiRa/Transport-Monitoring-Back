@@ -558,7 +558,24 @@ async function context(source) {
   const now = Date.now();
   // trucks done for the day (back at the plant), once per tick
   const finished = stickyFinished(await finishedTrucks(now));
+  lastFinished = finished;
   return { s, plant, customers, customersOf, source, now, workingOn, finished };
+}
+
+/** The finished trucks as of the last tick — for the pages (liveState). */
+let lastFinished = { day: null, at: new Map() };
+
+/**
+ * For the pages: Map plateKey → when the truck finished today (back at the
+ * plant with every round done, in full or short) — the same trucks the
+ * tracker sends no LINE alert. Such a truck gets no "อยู่ที่ลูกค้านาน" warning.
+ */
+export function finishedNow(now = Date.now()) {
+  const f = lastFinished;
+  const out = new Map();
+  if (f.day !== bkkDate(now)) return out;
+  for (const [k, at] of f.at) if (now >= at) out.set(k, at);
+  return out;
 }
 
 /** The plan day, and plateKey → { at: first seen finished, fos: its FO ids then }. */
@@ -628,6 +645,7 @@ async function tick() {
       status.leader = false;
       status.note = `สำรอง — backend ${status.leaseOwner ?? 'อีกตัว'} กำลังบันทึกเหตุการณ์และส่ง LINE อยู่`;
       await loadStates();
+      lastFinished = stickyFinished(await finishedTrucks(Date.now())); // for the pages
       status.vehicles = vehicles.size;
       status.lastTick = new Date().toISOString();
       return;
@@ -708,11 +726,15 @@ export async function startTracker() {
 export function liveState() {
   const now = Date.now();
   const out = new Map();
+  const finished = finishedNow(now);
   for (const v of vehicles.values()) {
+    // back at the plant with every round done (in full or short): no alerts
+    const doneAt = finished.get(plateKey(v.plate));
     out.set(v.vehicleId, {
       plate: v.plate,
       lastAt: v.lastTime == null ? null : new Date(v.lastTime).toISOString(),
       atPlant: v.atPlant,
+      finishedAt: doneAt != null ? new Date(doneAt).toISOString() : null,
       trip: v.trip ? { id: v.trip.id, departAt: new Date(v.trip.departAt).toISOString() } : null,
       visit: v.visits.length
         ? {

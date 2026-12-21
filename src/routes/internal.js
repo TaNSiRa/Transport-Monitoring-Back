@@ -23,7 +23,8 @@ import { listDrivers, createDriver, updateDriver, deleteDriver, driverMap } from
 import { describeSettings, updateSettings, getSettings } from '../settings/store.js';
 import { login, requireAuth, whoOf } from '../auth/auth.js';
 import { summary, exportXlsx } from '../summary/summary.js';
-import { status as trackerStatus, resetTracker, trackerTick } from '../tracker/engine.js';
+import { status as trackerStatus, resetTracker, trackerTick, finishedNow } from '../tracker/engine.js';
+import { plateKey } from '../util/plate.js';
 import { lineLog } from '../line/line.js';
 import { sendTestAlert } from '../line/test.js';
 import { ping, lastDbError } from '../db/pool.js';
@@ -140,6 +141,12 @@ internalRouter.get('/trips', h(async (_req, res) => {
   if (t.planError) return res.status(502).json({ error: 'SOI8', message: t.planError });
   const [s, drivers, tracker, keys] = await Promise.all([getSettings(), driverMap(), trackerToday(now), gpsPlateKeys()]);
   const { planDay, trips } = buildTrips(t.plan, t, drivers, tracker, s, now, keys);
+  // A truck back at the plant with every round done (in full or short) gets
+  // no LINE alert any more, so a later stay at a customer is no warning here.
+  const finished = finishedNow(now);
+  for (const r of trips) {
+    if (finished.has(plateKey(r.truckNo))) r.flags = r.flags.filter((f) => f.kind !== 'overstay');
+  }
   res.json({
     date: todayISO(), planDay, source: 'live', dwellMinutes: t.dwellMinutes, rule: 'enter-exit',
     visitMinMinutes: s.get('visit_min_minutes'),
