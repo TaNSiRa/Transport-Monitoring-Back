@@ -13,8 +13,8 @@
 // A truck with no DO in SOI8 that day is idle (driven home, to a garage …):
 // its trips and visits are still recorded, but its parking is not watched and
 // it gets no LINE alert at all — the alerts are logged as skipped. The same
-// goes for a truck that has FINISHED the day (every FO delivered and back at
-// the plant — plan/finished.js), from the moment it got back.
+// goes for a truck that has FINISHED the day (every round back at the plant,
+// delivered in full or not — plan/finished.js), from the moment it got back.
 //   back inside the plant radius       → trip returned, LINE trip summary
 //
 // Every number above is a setting (TRANSPORT_SETTING, Settings page), read
@@ -40,7 +40,7 @@ import { query } from '../db/pool.js';
 import { getSettings, onSettingsChange } from '../settings/store.js';
 import { geofenceCustomers, getMaster } from '../master/store.js';
 import { driverOf } from '../master/drivers.js';
-import { distanceM, customerAt, insidePolygon } from '../geofence/detect.js';
+import { distanceM, customersAt, insidePolygon } from '../geofence/detect.js';
 import { finishedTrucks } from '../plan/finished.js';
 import { planCodesOn } from '../plan/day.js';
 import { checkTripAgainstPlan } from '../plan/tripPlan.js';
@@ -81,7 +81,9 @@ function newState(vehicleId, plate) {
     lastPlace: null,
     atPlant: null, // unknown until the first record
     trip: null, // { id, departAt, startMileage, km }
-    visit: null, // { id, code, name, enterAt, lat, lng, alerted }
+    // open customer visits: one per customer the truck is at — several when
+    // customers share one place (detect.js customersAt)
+    visits: [], // [{ id, code, name, enterAt, lat, lng, alerted }]
     park: null, // { id, startAt, lat, lng, place, level }
   };
 }
@@ -139,7 +141,7 @@ async function idleOn(v, ctx, t) {
 }
 
 /** Logged in place of a LINE alert for a truck that has finished the day. */
-const FINISHED_SKIP = 'รถส่งครบและกลับถึงโรงงานแล้ววันนี้';
+const FINISHED_SKIP = 'รถกลับถึงโรงงานแล้ววันนี้ (ส่งครบหรือกลับโดยส่งไม่ครบ)';
 
 /**
  * Why [v] gets no parking watch and no LINE alert at [t]: no DO in SOI8 that
@@ -164,7 +166,8 @@ async function handle(v, r, ctx) {
   const inPlant = plant.polygon
     ? insidePolygon(plant.polygon, r.lat, r.lng)
     : distanceM(r.lat, r.lng, plant.lat, plant.lng) <= plant.radius;
-  const cust = inPlant ? null : customerAt(await ctx.customersOf(v, r.time), r.lat, r.lng);
+  const custs = inPlant ? [] : customersAt(await ctx.customersOf(v, r.time), r.lat, r.lng);
+  const cust = custs[0] ?? null;
   const stopped = r.speed < s.get('stopped_speed_kmh');
   const fresh = (eventAt) => now - eventAt <= s.get('alert_max_age_min') * MIN;
   const driver = await driverOf(v.plate);
@@ -183,7 +186,7 @@ async function handle(v, r, ctx) {
   const idle = quiet != null;
 
   // ── leaving a customer / parking ends before anything else starts ──
-  if (v.visit && (!cust || cust.code !== v.visit.code)) await closeVisit(v, r.time, s);
+  for (const visit of v.visits.filter((x) => !custs.some((c) => c.code === x.code))) await closeVisit(v, visit, r.time, s);
   if (v.park && (idle || inPlant || cust || !stopped || distanceM(v.park.lat, v.park.lng, r.lat, r.lng) > s.get('park_move_m'))) {
     await closePark(v, r.time);
   }
@@ -201,7 +204,7 @@ async function handle(v, r, ctx) {
   }
 
   // ── customer radius ──
-  if (cust && !v.visit) {
+  for (const c of custs.filter((c) => !v.visits.some((x) => x.code === c.code))) {
     const [row] = await query(
       `INSERT INTO dbo.TRANSPORT_GEOFENCE_VISIT
          (trip_id, vehicle_id, plate, driver_name, customer_code, customer_name, enter_time, lat, lng, source)
@@ -209,30 +212,31 @@ async function handle(v, r, ctx) {
        VALUES (@trip, @vid, @plate, @driver, @code, @name, @at, @lat, @lng, @source)`,
       {
         trip: v.trip?.id ?? null, vid: v.vehicleId, plate: v.plate, driver: dv?.name ?? null,
-        code: cust.code, name: cust.name, at: toDb(r.time), lat: cust.lat, lng: cust.lng, source,
+        code: c.code, name: c.name, at: toDb(r.time), lat: c.lat, lng: c.lng, source,
       },
     );
-    v.visit = { id: row.id, code: cust.code, name: cust.name, enterAt: r.time, lat: cust.lat, lng: cust.lng, alerted: false };
+    v.visits.push({ id: row.id, code: c.code, name: c.name, enterAt: r.time, lat: c.lat, lng: c.lng, alerted: false });
   }
-  if (v.visit && !v.visit.alerted) {
-    const limit = s.get('customer_dwell_alert_min');
-    const minutes = mins(v.visit.enterAt, r.time);
-    if (minutes >= limit) {
-      v.visit.alerted = true;
-      const crossedAt = v.visit.enterAt + limit * MIN;
-      const m = msg.customerDwell({
-        plate: v.plate, driver: dv, customerName: v.visit.name, customerCode: v.visit.code,
-        lat: r.lat, lng: r.lng, enterAt: v.visit.enterAt, minutes, thresholdMin: limit,
-        distanceKm: getMaster(v.visit.code)?.distanceKm ?? null, tripDepartAt: v.trip?.departAt ?? null,
-        demo: source === 'demo', at: r.time,
-      });
-      await sendLine('customer_dwell', m, {
-        plate: v.plate, refId: v.visit.id,
-        skip: quiet ?? (fresh(crossedAt) ? null : 'เหตุการณ์เก่า (ตามข้อมูลย้อนหลัง)'),
-      });
-      await query('UPDATE dbo.TRANSPORT_GEOFENCE_VISIT SET alert_sent_at = @at WHERE id = @id', {
-        at: toDb(now), id: v.visit.id,
-      });
+  // one dwell alert per place: customers sharing it are named together
+  const limit = s.get('customer_dwell_alert_min');
+  const due = v.visits.filter((x) => !x.alerted && mins(x.enterAt, r.time) >= limit);
+  if (due.length) {
+    const first = due[0];
+    const minutes = mins(first.enterAt, r.time);
+    for (const x of due) x.alerted = true;
+    const crossedAt = first.enterAt + limit * MIN;
+    const m = msg.customerDwell({
+      plate: v.plate, driver: dv, customerName: due.map((x) => x.name).join(' / '), customerCode: first.code,
+      lat: r.lat, lng: r.lng, enterAt: first.enterAt, minutes, thresholdMin: limit,
+      distanceKm: getMaster(first.code)?.distanceKm ?? null, tripDepartAt: v.trip?.departAt ?? null,
+      demo: source === 'demo', at: r.time,
+    });
+    await sendLine('customer_dwell', m, {
+      plate: v.plate, refId: first.id,
+      skip: quiet ?? (fresh(crossedAt) ? null : 'เหตุการณ์เก่า (ตามข้อมูลย้อนหลัง)'),
+    });
+    for (const x of due) {
+      await query('UPDATE dbo.TRANSPORT_GEOFENCE_VISIT SET alert_sent_at = @at WHERE id = @id', { at: toDb(now), id: x.id });
     }
   }
 
@@ -302,18 +306,18 @@ async function openTrip(v, r, source, dv) {
   v.trip = { id: row.id, departAt: r.time, startMileage: r.mileage ?? v.lastMileage, km: 0 };
 }
 
-async function closeVisit(v, at, s) {
-  const minutes = mins(v.visit.enterAt, at);
+async function closeVisit(v, visit, at, s) {
+  const minutes = mins(visit.enterAt, at);
   if (minutes < s.get('visit_min_minutes')) {
     // drove through the circle without stopping — not a delivery
-    await query('DELETE FROM dbo.TRANSPORT_GEOFENCE_VISIT WHERE id = @id AND alert_sent_at IS NULL', { id: v.visit.id });
+    await query('DELETE FROM dbo.TRANSPORT_GEOFENCE_VISIT WHERE id = @id AND alert_sent_at IS NULL', { id: visit.id });
   } else {
     await query(
       'UPDATE dbo.TRANSPORT_GEOFENCE_VISIT SET exit_time = @at, duration_min = @m, delivered = 1 WHERE id = @id',
-      { at: toDb(at), m: minutes, id: v.visit.id },
+      { at: toDb(at), m: minutes, id: visit.id },
     );
   }
-  v.visit = null;
+  v.visits = v.visits.filter((x) => x !== visit);
 }
 
 async function closePark(v, at) {
@@ -500,6 +504,10 @@ async function loadStates() {
     } catch {
       // start this one afresh
     }
+    // state saved before 2026-12-21 held one open visit in `visit`
+    if (v.visit) v.visits = [v.visit];
+    delete v.visit;
+    if (!Array.isArray(v.visits)) v.visits = [];
     v.lastTime = fromDb(r.last_time);
     vehicles.set(v.vehicleId, v);
   }
@@ -682,8 +690,13 @@ export function liveState() {
       lastAt: v.lastTime == null ? null : new Date(v.lastTime).toISOString(),
       atPlant: v.atPlant,
       trip: v.trip ? { id: v.trip.id, departAt: new Date(v.trip.departAt).toISOString() } : null,
-      visit: v.visit
-        ? { code: v.visit.code, name: v.visit.name, since: new Date(v.visit.enterAt).toISOString(), minutes: mins(v.visit.enterAt, now) }
+      visit: v.visits.length
+        ? {
+            code: v.visits[0].code,
+            name: v.visits.map((x) => x.name).join(' / '),
+            since: new Date(v.visits[0].enterAt).toISOString(),
+            minutes: mins(v.visits[0].enterAt, now),
+          }
         : null,
       park: v.park
         ? { since: new Date(v.park.startAt).toISOString(), minutes: mins(v.park.startAt, now), place: v.park.place, level: v.park.level }

@@ -57,23 +57,46 @@ export function insidePolygon(polygon, lat, lng) {
 export const hasArea = (c) => Array.isArray(c.polygon) && c.polygon.length >= 3;
 
 /**
- * The customer whose area contains the point: a drawn outline wins over a
- * circle (the office drew it on purpose), then the nearest pin.
+ * Pins this close together are one place. Several SOI8 customer codes share
+ * one site (MITSUBISHI MOTORS ×3, NIPPON STEEL STEEL PROCESSING ×3 …), so the
+ * master gives them the same pin; a truck there delivers to all of them.
  */
-export function customerAt(customers, lat, lng) {
-  let best = null;
-  let bestRank = Infinity;
+export const SAME_SPOT_M = 50;
+
+/**
+ * Every customer the truck is at: the one whose area contains the point — a
+ * drawn outline wins over a circle (the office drew it on purpose), then the
+ * nearest pin — plus the others that share its place: every drawn outline
+ * that also contains the point, or every circle containing the point whose
+ * pin is within SAME_SPOT_M of the winner's. Nearest first; [] when none.
+ *
+ * Before 2026-12-21 only the nearest one counted, so a truck at a shared pin
+ * credited the first code in the list and LINE reported the others as
+ * "ไม่ได้เข้าส่ง" though the truck stood there for an hour. Neighbouring
+ * factories with separate pins still go to the nearest one only; customers
+ * whose circles overlap should get a drawn outline each.
+ */
+export function customersAt(customers, lat, lng) {
+  const inside = [];
   for (const c of customers) {
     const d = distanceM(lat, lng, c.lat, c.lng);
     const area = hasArea(c);
     if (area ? !insidePolygon(c.polygon, lat, lng) : d > c.radiusM) continue;
-    const rank = (area ? 0 : 1e9) + d;
-    if (rank < bestRank) {
-      best = c;
-      bestRank = rank;
-    }
+    inside.push({ c, area, rank: (area ? 0 : 1e9) + d });
   }
-  return best;
+  if (!inside.length) return [];
+  inside.sort((a, b) => a.rank - b.rank);
+  const first = inside[0];
+  return inside
+    .filter((x) => x === first || (first.area
+      ? x.area
+      : !x.area && distanceM(x.c.lat, x.c.lng, first.c.lat, first.c.lng) <= SAME_SPOT_M))
+    .map((x) => x.c);
+}
+
+/** The single nearest customer whose area contains the point (see customersAt). */
+export function customerAt(customers, lat, lng) {
+  return customersAt(customers, lat, lng)[0] ?? null;
 }
 
 /**
