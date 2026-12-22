@@ -17,6 +17,12 @@
 // delivered in full or not — plan/finished.js), from the moment it got back.
 //   back inside the plant radius       → trip returned, LINE trip summary
 //
+// Drivers take their truck home for the night: it leaves the plant after the
+// day's work and comes back in the morning. That run is recorded as a trip
+// like any other, but (office, 2026-12-22) it gets no trip summary, and the
+// truck's parking is not watched after midnight until it is back at the plant
+// (awayOvernight).
+//
 // Every number above is a setting (TRANSPORT_SETTING, Settings page), read
 // again on every tick.
 //
@@ -85,6 +91,7 @@ function newState(vehicleId, plate) {
     // customers share one place (detect.js customersAt)
     visits: [], // [{ id, code, name, enterAt, lat, lng, alerted }]
     park: null, // { id, startAt, lat, lng, place, level }
+    lastVisitAt: null, // when it last left a customer it delivered to
   };
 }
 
@@ -156,6 +163,26 @@ async function quietReason(v, ctx, t) {
   return null;
 }
 
+/** Logged in place of a trip summary for a truck that only went home. */
+const HOME_SKIP = 'รถขับกลับไปจอดค้างคืน ไม่ใช่เที่ยวส่งของ (ออกตั้งแต่วันก่อน และไม่ได้เข้าลูกค้า)';
+
+/** Logged in place of a parking alert for a truck parked for the night. */
+const OVERNIGHT_SKIP = 'รถจอดค้างคืนนอกโรงงาน (ออกตั้งแต่วันก่อน)';
+
+/** True when the trip that left at [departAt] is still out, or ended, on a later (Bangkok) day. */
+const pastMidnight = (departAt, t) => bkkDate(departAt) < bkkDate(t);
+
+/**
+ * True while [v] is away overnight at [t]: out of the plant since an earlier
+ * day. Delivering to a customer today means it is working again, so it is
+ * watched as usual from then on. (ctx.finished cannot tell: it only knows
+ * today's plan, so yesterday's finished trucks are forgotten at midnight.)
+ */
+function awayOvernight(v, t) {
+  if (!v.trip || !pastMidnight(v.trip.departAt, t)) return false;
+  return v.lastVisitAt == null || bkkDate(v.lastVisitAt) !== bkkDate(t);
+}
+
 // ── the state machine, one record at a time ─────────────────────────────────
 
 async function handle(v, r, ctx) {
@@ -184,6 +211,7 @@ async function handle(v, r, ctx) {
   // (SOI8 / SIAMGPS unreachable → watched as before.)
   const quiet = await quietReason(v, ctx, r.time);
   const idle = quiet != null;
+  const overnight = awayOvernight(v, r.time);
 
   // ── leaving a customer / parking ends before anything else starts ──
   for (const visit of v.visits.filter((x) => !custs.some((c) => c.code === x.code))) await closeVisit(v, visit, r.time, s);
@@ -241,7 +269,8 @@ async function handle(v, r, ctx) {
   }
 
   // ── parked outside every customer and the plant ──
-  if (!idle && !inPlant && !cust && stopped && !v.park) {
+  // (one that began before midnight stays open, but alerts no further)
+  if (!idle && !overnight && !inPlant && !cust && stopped && !v.park) {
     v.park = { id: null, startAt: r.time, lat: r.lat, lng: r.lng, place: r.place, level: 0 };
   }
   if (v.park) {
@@ -275,7 +304,8 @@ async function handle(v, r, ctx) {
       });
       const crossedAt = v.park.startAt + limit * MIN;
       await sendLine(lv === 1 ? 'outside_park_1' : 'outside_park_2', m, {
-        plate: v.plate, refId: v.park.id, skip: fresh(crossedAt) ? null : 'เหตุการณ์เก่า (ตามข้อมูลย้อนหลัง)',
+        plate: v.plate, refId: v.park.id,
+        skip: overnight ? OVERNIGHT_SKIP : fresh(crossedAt) ? null : 'เหตุการณ์เก่า (ตามข้อมูลย้อนหลัง)',
       });
       await query(
         `UPDATE dbo.TRANSPORT_PARKING SET alert_level = @lv, ${lv === 1 ? 'alert1_sent_at' : 'alert2_sent_at'} = @at WHERE id = @id`,
@@ -316,6 +346,7 @@ async function closeVisit(v, visit, at, s) {
       'UPDATE dbo.TRANSPORT_GEOFENCE_VISIT SET exit_time = @at, duration_min = @m, delivered = 1 WHERE id = @id',
       { at: toDb(at), m: minutes, id: visit.id },
     );
+    v.lastVisitAt = at;
   }
   v.visits = v.visits.filter((x) => x !== visit);
 }
@@ -419,7 +450,10 @@ async function closeTrip(v, r, ctx, dv, fresh) {
   // a truck with no DO on the day it left nor the day it came back is idle
   const idle = await idleOn(v, ctx, t.departAt) && await idleOn(v, ctx, r.time);
   // a trip that left after the truck had finished the day: no summary either
+  // a trip out since an earlier day that reached no customer: only went home
+  const home = pastMidnight(t.departAt, r.time) && !visits.length;
   const quiet = idle ? IDLE_SKIP
+    : home ? HOME_SKIP
     : (await quietReason(v, ctx, t.departAt)) === FINISHED_SKIP ? FINISHED_SKIP : null;
   await sendLine('trip_summary', m, {
     plate: v.plate, refId: t.id,
